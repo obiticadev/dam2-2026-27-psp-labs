@@ -2,11 +2,12 @@
 
 Entregas evaluables pequeñas. Los servicios completos tendrán repositorio propio.
 
-## Ejercicios principales
-- [`Ejercicio_1_Llamada_a_YouTube`](./Ejercicio_1_Llamada_a_YouTube): Ejecución de comando del sistema (ping a YouTube) con `ProcessBuilder`.
-- [`Ejercicio_1_Llamada_Externa_a_Llamada_YouTube`](./Ejercicio_1_Llamada_Externa_a_Llamada_YouTube): Llamada externa al código fuente de otro ejercicio con `ProcessBuilder`.
-- [`Ejercicio_1_Compila_y_Ejecuta`](./Ejercicio_1_Compila_y_Ejecuta): Compilación dinámica, empaquetado en JAR y ejecución secuencial con `ProcessBuilder`.
+## Por unidad
 
-## Material complementario
-- [`Ejercicios_extra`](./Ejercicios_extra): Proyectos adicionales sobre `Runtime.getRuntime().exec` y `ProcessBuilder`.
+- [UT01 — Procesos](UT01/README.md): YouTube, proceso externo, compilación y JAR,
+  `Runtime` y `ProcessBuilder`.
+- [UT02 — Programación multihilo](UT02/README.md): proyectos propios, ejemplos,
+  enunciados y soluciones separadas para contrastar.
 
+El contenido interno de los diez proyectos previos se conserva byte a byte.
+Las soluciones añadidas no sustituyen tus intentos ni se atribuyen al profesor.

@@ -1,0 +1,17 @@
+{
+ "date": "2026-11-28",
+ "base": "practicas/UT02",
+ "moves": {
+  "Ejemplos_aula/Sin_sincronizar/Estados_de_hilos-aula": "01_Estados_de_hilos/Sin_sincronizar/Estados_de_hilos-aula",
+  "Heladeria": "02_Heladeria",
+  "Gallinas_y_Buitres": "03_Gallinas_y_Buitres",
+  "Tuercas_y_tornillos": "04_Tuercas_y_tornillos",
+  "ZampaBombones": "05_ZampaBombones",
+  "Sopa_de_letras": "06_Sopa_de_letras",
+  "Cafeteria": "07_Cafeteria",
+  "Contador": "08_Contador",
+  "Herreria": "09_Herreria",
+  "Ejemplos_aula/Synchronized/Synchronized_y_wait-aula": "10_Sinc_y_wait/Synchronized/Synchronized_y_wait-aula",
+  "Pizzeria": "11_Pizzeria"
+ }
+}
