@@ -16,11 +16,16 @@ public class Restaurante {
      * Sienta a un grupo completo; espera hasta que haya sillas para todos a la vez.
      *
      * @param comensales personas del grupo
-     * @throws IllegalArgumentException si comensales < 1 o > totalSillas (no se adquiere nada)
+     * @throws IllegalArgumentException si comensales < 1 o > totalSillas (no se
+     *                                  adquiere nada)
      */
     public void reservarMesa(int comensales) {
         // TODO S06: contrato en README.md.
-        throw new UnsupportedOperationException("S06 reservarMesa pendiente");
+        if (comensales < 1 || comensales > totalSillas) {
+            throw new IllegalArgumentException("Comensales menores de 1 o mayores que totalSillas");
+        }
+        sillas.acquireUninterruptibly(comensales);
+
     }
 
     /**
@@ -30,6 +35,6 @@ public class Restaurante {
      */
     public void liberarMesa(int comensales) {
         // TODO S06: contrato en README.md.
-        throw new UnsupportedOperationException("S06 liberarMesa pendiente");
+        sillas.release(comensales);
     }
 }

@@ -24,10 +24,24 @@ public class Taquilla {
     /**
      * Intenta vender una entrada.
      *
-     * @return VENDIDA si quedaba alguna y se ha descontado; AGOTADA si no quedaba ninguna
+     * @return VENDIDA si quedaba alguna y se ha descontado; AGOTADA si no quedaba
+     *         ninguna
      */
     public ResultadoVenta venderEntrada() {
-        // TODO S03: comprobar y actuar deben formar una sola operación. Contrato en README.md.
-        throw new UnsupportedOperationException("S03 venderEntrada pendiente");
+        // TODO S03: comprobar y actuar deben formar una sola operación. Contrato en
+        // README.md.
+        ResultadoVenta resultadoVenta;
+        semaforo.acquireUninterruptibly();
+        try {
+            if (entradas > 0) {
+                entradas--;
+                resultadoVenta = ResultadoVenta.VENDIDA;
+            } else {
+                resultadoVenta = ResultadoVenta.AGOTADA;
+            }
+        } finally {
+            semaforo.release();
+        }
+        return resultadoVenta;
     }
 }

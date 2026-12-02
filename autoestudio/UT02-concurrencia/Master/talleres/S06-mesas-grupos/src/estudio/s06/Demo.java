@@ -7,7 +7,7 @@ import java.util.concurrent.Semaphore;
 public class Demo {
     public static void main(String[] args) {
         Restaurante r = new Restaurante(6, new Semaphore(6));
-        int[] grupos = {4, 3, 2, 5};
+        int[] grupos = { 4, 3, 2, 5 };
         for (int g : grupos) {
             new Thread(() -> {
                 r.reservarMesa(g);

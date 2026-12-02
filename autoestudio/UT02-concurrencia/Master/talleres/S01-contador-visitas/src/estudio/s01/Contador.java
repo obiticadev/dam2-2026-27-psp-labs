@@ -6,8 +6,10 @@ import java.util.concurrent.Semaphore;
  * Contador de visitas compartido por varios hilos.
  *
  * El semáforo llega por constructor (con 1 permiso) para que las pruebas puedan
- * vigilarlo; en un ejercicio de clase lo crearías como atributo. Los atributos no
- * llevan private para que las pruebas, del mismo paquete, puedan inspeccionarlos.
+ * vigilarlo; en un ejercicio de clase lo crearías como atributo. Los atributos
+ * no
+ * llevan private para que las pruebas, del mismo paquete, puedan
+ * inspeccionarlos.
  */
 public class Contador {
     final Semaphore semaforo;
@@ -17,7 +19,9 @@ public class Contador {
         this.semaforo = semaforo;
     }
 
-    /** Ya escrito y SIN proteger: lo usa Demo para que veas la condición de carrera. */
+    /**
+     * Ya escrito y SIN proteger: lo usa Demo para que veas la condición de carrera.
+     */
     public void registrarSinProteger() {
         visitas++;
     }
@@ -28,16 +32,25 @@ public class Contador {
      */
     public void registrarVisita() {
         // TODO S01: implementa el contrato de README.md (sección registrarVisita).
-        throw new UnsupportedOperationException("S01 registrarVisita pendiente");
+        semaforo.acquireUninterruptibly();
+        visitas++;
+        semaforo.release();
     }
 
     /**
-     * Devuelve el número de visitas leído con el mismo semáforo que protege la escritura.
+     * Devuelve el número de visitas leído con el mismo semáforo que protege la
+     * escritura.
      *
      * @return visitas registradas en el momento de la lectura
      */
     public int leerVisitas() {
         // TODO S01: implementa el contrato de README.md (sección leerVisitas).
-        throw new UnsupportedOperationException("S01 leerVisitas pendiente");
+        semaforo.acquireUninterruptibly();
+        try {
+            return visitas;
+        } finally {
+            semaforo.release();
+        }
+
     }
 }
