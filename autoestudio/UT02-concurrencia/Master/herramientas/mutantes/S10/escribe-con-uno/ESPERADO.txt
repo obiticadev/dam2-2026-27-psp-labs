@@ -1,0 +1,1 @@
+cambiarFase escribió (fase=TARDE) con un lector dentro

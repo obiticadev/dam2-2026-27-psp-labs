@@ -1,0 +1,1 @@
+Cantidad tras reponer 5 y 3 sobre 10: se esperaba 18 y hay 15

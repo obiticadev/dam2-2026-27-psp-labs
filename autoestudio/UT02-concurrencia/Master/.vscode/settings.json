@@ -1,0 +1,40 @@
+{
+  "java.project.sourcePaths": [
+    "talleres/S01-contador-visitas/src",
+    "talleres/S02-marcador-record/src",
+    "talleres/S03-taquilla/src",
+    "talleres/S04-consolidacion-cierre/src",
+    "talleres/S05-aparcamiento/src",
+    "talleres/S06-mesas-grupos/src",
+    "talleres/S07-ascensor-capacidad-exclusion/src",
+    "talleres/S08-laboratorio-permisos/src",
+    "talleres/S09-probador/src",
+    "talleres/S10-pizarra-lectores/src",
+    "talleres/S11-dispensador/src",
+    "talleres/S12-reintentos/src",
+    "talleres/S13-laboratorio-reintentos/src",
+    "talleres/S14-obtener-bici/src",
+    "talleres/S15-biblioteca-auxiliares/src",
+    "talleres/S16-cierre-durante-operacion/src",
+    "talleres/S17-dos-recursos-orden/src",
+    "talleres/S18-mutex-frente-a-n/src",
+    "talleres/S19-synchronized-metodos-bloques/src",
+    "talleres/S20-laboratorio-monitores/src",
+    "talleres/S21-bandeja-wait/src",
+    "talleres/S22-terminacion-monitor/src",
+    "talleres/S23-nevera-lock/src",
+    "talleres/S24-trylock-impresora/src",
+    "talleres/S25-dos-cerrojos-transferir/src",
+    "talleres/S26-lock-frente-a-monitor/src",
+    "talleres/S27-integrador-esqui/src",
+    "talleres/S28-diagnostico-30nov/src",
+    "talleres/S29-un-contrato-tres-mecanismos/src",
+    "talleres/S30-reconstruccion/src",
+    "comun/src"
+  ],
+  "java.project.outputPath": "target/vscode",
+  "java.project.referencedLibraries": [],
+  "files.exclude": {
+    "target": true
+  }
+}

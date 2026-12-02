@@ -1,0 +1,1 @@
+Se modificaron las unidades (0) mientras otro hilo conservaba un permiso

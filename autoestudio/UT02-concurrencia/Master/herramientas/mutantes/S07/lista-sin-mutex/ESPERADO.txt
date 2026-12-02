@@ -1,0 +1,1 @@
+subir modificó la lista mientras otro hilo tenía el mutex

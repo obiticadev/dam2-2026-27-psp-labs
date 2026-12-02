@@ -1,0 +1,1 @@
+sacar modificó (unidades=0) mientras otro hilo tenía el mutex

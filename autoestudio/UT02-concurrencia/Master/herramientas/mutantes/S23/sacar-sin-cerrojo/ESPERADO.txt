@@ -1,0 +1,1 @@
+sacar terminó (helados=0) mientras otro hilo tenía el cerrojo

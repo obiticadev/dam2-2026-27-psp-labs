@@ -1,0 +1,1 @@
+salir no devuelve exactamente una plaza

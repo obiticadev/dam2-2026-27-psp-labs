@@ -1,0 +1,1 @@
+Se conserva el permiso inicial mientras se reintenta
