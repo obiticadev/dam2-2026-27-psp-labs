@@ -180,6 +180,17 @@ td:first-child>code:only-child{white-space:nowrap}
 .file-api-table col:nth-child(3){width:29%}
 .file-api-table td code,
 .file-api-table td:first-child>code:only-child{white-space:normal;overflow-wrap:anywhere}
+.col>article>.block{max-width:none}
+.col>article>.block>.table-scroll.ancha{max-width:64rem}
+.api-table{table-layout:fixed;min-width:40rem}
+.api-table col:nth-child(1){width:30%}
+.api-table col:nth-child(2){width:24%}
+.api-table col:nth-child(3){width:28%}
+.api-table col:nth-child(4){width:18%}
+.api-table.datos col:nth-child(1),.api-table.datos col:nth-child(2){width:25%}
+.api-table.datos col:nth-child(3){width:15%}
+.api-table.datos col:nth-child(4){width:35%}
+.api-table td code,.api-table td:first-child>code:only-child{white-space:normal;overflow-wrap:break-word}
 
 /* Índice */
 .panel{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:var(--leaf);border-left:1px solid var(--rule);min-width:0;z-index:25}
@@ -377,32 +388,224 @@ article p kbd{display:inline-block;padding:.05em .35em;border:1px solid var(--ru
 <tr><td>Comprobar que el DNI o el correo recibidos tienen formato válido</td><td><code>Pattern</code> + <code>matches()</code></td><td><a href="#validar-datos">Validar datos recibidos</a></td><td><a href="#ej-cadena">8. Cadena</a></td></tr>
 <tr><td>Los hilos del servidor guardan en una colección compartida, registro con límite</td><td><code>ReentrantLock</code> con <code>finally</code></td><td><a href="#registro-compartido">Registro compartido</a></td><td><a href="#ej-turnos">3. Turnos</a></td></tr>
 <tr><td>Cliente, servidor intermedio y servidor de datos encadenados</td><td>El hilo del intermedio abre un <code>Socket</code> hacia el de datos</td><td><a href="#mi-gran-servidor">MiGranServidor</a></td><td><a href="#ej-cadena">8. Cadena</a></td></tr>
+<tr><td>No sé por dónde empezar un ejercicio, qué patrón aplicar</td><td>Preguntas en orden</td><td><a href="#patrones-descomponer">Cómo descomponer un enunciado</a></td><td>—</td></tr>
+<tr><td>Varios servidores iguales en puertos consecutivos, cinco secretarias</td><td>Un hilo con su <code>ServerSocket</code> por puerto</td><td><a href="#patron-rango-puertos">Rango de puertos</a></td><td>—</td></tr>
+<tr><td>Mandar el mensaje a uno de dos (o N) servidores elegido al azar</td><td><code>BASE + (int) (Math.random() * N)</code></td><td><a href="#patron-servidor-azar">Servidor al azar</a></td><td>—</td></tr>
+<tr><td>Mandar el mismo mensaje a todos los servidores</td><td>Un <code>Socket</code> por puerto del rango</td><td><a href="#patron-enviar-a-todos">Enviar a todos</a></td><td>—</td></tr>
+<tr><td>Qué parámetros recibe un método, qué devuelve o qué excepción lanza</td><td>Tablas por clase</td><td><a href="#api-como-leer">Referencia de la API</a></td><td>—</td></tr>
 <tr><td>Elegir entre TCP y UDP, orientado a conexión o no</td><td>Tabla comparativa</td><td><a href="#tcp-o-udp">TCP o UDP</a></td><td>—</td></tr>
 <tr><td>Qué puerto elijo para mi aplicación</td><td>1024–49151</td><td><a href="#puertos">Puertos</a></td><td>—</td></tr>
 <tr><td>Conexión rehusada, dirección ya en uso, EOFException</td><td>Tabla de síntomas</td><td><a href="#errores-frecuentes">Errores frecuentes</a></td><td>—</td></tr>
 <tr><td>Arrancar cliente y servidor a la vez, en qué orden</td><td>Primero el servidor, cada uno en su terminal</td><td><a href="#ejecutar">Ejecutar y probar</a></td><td>—</td></tr>
+<tr><td>Quiero practicar TCP antes del examen</td><td>Variantes de los ejercicios del aula, de menos a más</td><td><a href="#ejercicios-indice">Ejercicios propuestos</a></td><td><a href="#ejp-biblio-4">6. Biblioteca, paso 4</a></td></tr>
 </tbody>
 </table>
 </div>
 <h3 id="fuentes">Fuentes de esta chuleta</h3>
-<p>Todo procede de la carpeta <code>autoestudio/UT03</code>. Cuando una fuente contradice a otra o a lo que hace Java al ejecutarse, se indica en el apartado.</p>
+<p>El material del aula está en <code>04-programacion-servicios-procesos/recursos/UT03</code>. Cuando una fuente contradice a otra o a lo que hace Java al ejecutarse, se indica en el apartado.</p>
 <div class="table-scroll">
 <table>
 <thead><tr><th scope="col">Fuente</th><th scope="col">Qué aporta</th></tr></thead>
 <tbody>
-<tr><td><code>teoria/psp_03_comRed_t3marcadoPSP03completa.pdf</code></td><td>Teoría PSP03 (31 páginas): TCP/IP, puertos, sockets TCP y UDP. Las anotaciones Xournal son trazos sin texto.</td></tr>
+<tr><td><code>teoria/UT03 - Teoría del aula.md</code></td><td>Páginas eXeLearning del aula: TCP/IP, puertos, DNS, modelos de comunicación y pasos de servidor y cliente TCP y UDP.</td></tr>
+<tr><td><code>teoria/UT03 - Teoría FP a distancia.md</code> y <code>.pdf</code></td><td>Teoría PSP03 (31 páginas): TCP/IP, puertos, sockets TCP y UDP, con autoevaluaciones. El PDF conserva las figuras.</td></tr>
 <tr><td><code>ejemplos/tm03_comunicacionesIP</code></td><td>Ejemplos del aula: UDP unicast, broadcast, multicast y TCP. Las carpetas <code>*_NOimpartir</code> quedan en <a href="#fuera-temario">Fuera del temario</a>.</td></tr>
 <tr><td><code>ejercicios/ResueltosT3</code></td><td>Servidor TCP en bucle, emisor y receptor UDP mínimos y multicast (idéntico al de los ejemplos).</td></tr>
-<tr><td><code>proyectos/MiGranServidor/paso-01…04</code></td><td>Proyecto guiado: servidor intermedio y servidor de datos con hilos, validación y registro compartido.</td></tr>
-<tr><td><code>proyectos/Tema3</code></td><td>Varios servidores en hilos que reparten puertos desde una pila compartida.</td></tr>
+<tr><td><code>proyectos/MiGranServidor/paso-1…4</code></td><td>Proyecto guiado: servidor intermedio y servidor de datos con hilos, validación y registro compartido.</td></tr>
+<tr><td><code>ejercicios/Tema3</code></td><td>Varios servidores en hilos que reparten puertos desde una pila compartida.</td></tr>
+<tr><td><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/net/package-summary.html">Javadoc de Java 25</a></td><td>Parámetros, valores devueltos y excepciones de la <a href="#api-como-leer">Referencia de la API</a>.</td></tr>
 </tbody>
 </table>
 </div>
 <aside class="note ok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Código comprobado</b><p>Las plantillas marcadas como «Archivo completo» y los fragmentos de esta chuleta se han ejecutado con Java 25 en local (<code>java Fichero.java</code>). Los ejemplos del aula se citan tal como están, con sus fallos señalados.</p></aside>
 </section>
 
+<section class="block" style="--h:#a21caf">
+<h2 id="patrones"><span class="num">2</span>Patrones de construcción</h2>
+<h3 id="patrones-catalogo" data-busqueda="entrada" data-k="algoritmo receta esquema tipo de ejercicio estructura">Catálogo de patrones</h3>
+<p>Cada ejercicio de la unidad combina unos pocos patrones. La tabla da el esqueleto de cada uno, dónde aparece en el material del aula y el apartado con el código completo. Cada patrón se explica una sola vez; el número sirve para citarlo en <a href="#patrones-descomponer">la descomposición de un enunciado</a>.</p>
+<h5>TCP: con conexión</h5>
+<div class="table-scroll">
+<table>
+<thead><tr><th scope="col">Patrón</th><th scope="col">Esqueleto</th><th scope="col">En el material del aula</th><th scope="col">Plantilla</th></tr></thead>
+<tbody>
+<tr><td>1. Mensaje único</td><td>Servidor: <code>accept()</code> → <code>writeUTF</code> → cerrar. Cliente: <code>new Socket</code> → <code>readUTF</code></td><td>A_Servidor / A_Cliente, C_ServidorSocket, ResueltosT3/sockets</td><td><a href="#tcp-ejemplo-tres-clientes">Tres clientes en secuencia</a></td></tr>
+<tr><td>2. Petición-respuesta</td><td>Cliente: escribe → lee. Servidor: lee → escribe</td><td>ServidorDatosHilo (paso 4)</td><td><a href="#ej-calculadora">2. Calculadora</a></td></tr>
+<tr><td>3. Bucle hasta palabra clave</td><td>Los dos lados repiten escribir y leer hasta recibir «fin»</td><td>C99_Chat (UDP, termina con «bye»)</td><td><a href="#ej-eco">1. Eco TCP</a></td></tr>
+<tr><td>4. Diálogo por turnos</td><td>Tabla de turnos: cada <code>writeX</code> tiene su <code>readX</code> enfrente</td><td>MiGranServidor, pasos 3 y 4</td><td><a href="#tcp-dialogo">Diálogo por turnos</a></td></tr>
+<tr><td>5. N clientes de uno en uno</td><td><code>for (n &lt; N)</code> alrededor de <code>accept()</code></td><td>A_Servidor (3), C_ServidorSocket (sin fin)</td><td><a href="#tcp-ejemplo-tres-clientes">Tres clientes en secuencia</a></td></tr>
+<tr><td>6. Un hilo por cliente</td><td><code>accept()</code> → <code>new Hilo(socket).start()</code></td><td>ServidorIntermedio y ServidorDatos (pasos 1–4)</td><td><a href="#servidor-concurrente">Servidor concurrente</a>, <a href="#ej-turnos">3. Turnos</a></td></tr>
+<tr><td>7. Varios servidores en un rango de puertos</td><td>Un hilo por puerto, cada uno con su <code>ServerSocket(BASE + i)</code></td><td>Pasos 2–4 (3000–3004 y 4000–4004), Tema3</td><td><a href="#patron-rango-puertos">Rango de puertos</a></td></tr>
+<tr><td>8. Elegir servidor al azar</td><td><code>BASE + (int) (Math.random() * N)</code></td><td>Cliente e intermedio, pasos 2–4</td><td><a href="#patron-servidor-azar">Servidor al azar</a></td></tr>
+<tr><td>9. Enviar a todos los servidores</td><td>Recorrer el rango y conectar con cada uno</td><td>— (variante del 8)</td><td><a href="#patron-enviar-a-todos">Enviar a todos</a></td></tr>
+<tr><td>10. Servidor que es cliente de otro</td><td>El hilo abre un <code>new Socket</code> hacia el siguiente servidor</td><td>ServerIntermedioHilo (pasos 2–4)</td><td><a href="#mi-gran-servidor">MiGranServidor</a>, <a href="#ej-cadena">8. Cadena</a></td></tr>
+<tr><td>11. Validar antes de responder</td><td><code>Pattern.matches(regex, dato)</code></td><td>esFormatoDni y esFormatoCorreo (paso 4)</td><td><a href="#validar-datos">Validar datos</a></td></tr>
+<tr><td>12. Registro compartido entre hilos</td><td><code>lock()</code> … <code>finally { unlock(); }</code></td><td>BaseDatos (pasos 2–4)</td><td><a href="#registro-compartido">Registro compartido</a></td></tr>
+<tr><td>13. Puertos desde una pila</td><td><code>pop</code> y <code>push</code> <code>synchronized</code></td><td>Tema3 (Almacen)</td><td><a href="#pila-puertos">Pila de puertos</a></td></tr>
+</tbody>
+</table>
+</div>
+<h5>UDP: datagramas</h5>
+<div class="table-scroll">
+<table>
+<thead><tr><th scope="col">Patrón</th><th scope="col">Esqueleto</th><th scope="col">En el material del aula</th><th scope="col">Plantilla</th></tr></thead>
+<tbody>
+<tr><td>14. Enviar un datagrama</td><td><code>new DatagramSocket()</code> → <code>send</code> de un paquete con IP y puerto</td><td>DSender, C01_b … C01_e (extremoB)</td><td><a href="#udp-emisor">Emisor UDP</a></td></tr>
+<tr><td>15. Recibir en bucle</td><td><code>new DatagramSocket(puerto)</code> → <code>receive</code> repetido</td><td>DReceiver, C01_a (extremoA)</td><td><a href="#udp-receptor">Receptor UDP</a></td></tr>
+<tr><td>16. Responder al remitente</td><td><code>getAddress()</code> y <code>getPort()</code> del paquete recibido</td><td>C99_ChatServer / C99_ChatClient, C05 BiSentido</td><td><a href="#udp-responder">Responder al remitente</a></td></tr>
+<tr><td>17. Timeout y reintento</td><td><code>setSoTimeout</code> + bucle de intentos</td><td>— (añadido en la chuleta)</td><td><a href="#ej-eco-udp">4. Eco UDP</a></td></tr>
+<tr><td>18. Números u objetos</td><td><code>ObjectOutputStream</code> sobre <code>ByteArrayOutputStream</code></td><td>C01_b … C01_e, ByteArrayString</td><td><a href="#udp-objetos">Objetos por UDP</a>, <a href="#ej-objetos">5. Objetos</a></td></tr>
+<tr><td>19. Difusión y recoger respuestas</td><td>Enviar a <code>255.255.255.255</code>; recibir hasta el timeout</td><td>C07_a / C07_b, C100</td><td><a href="#broadcast">Broadcast</a>, <a href="#ej-descubrir">6. Descubrir</a></td></tr>
+<tr><td>20. Grupo multicast</td><td><code>MulticastSocket(puerto)</code> + <code>joinGroup</code></td><td>C06_a / C06_b</td><td><a href="#multicast">Multicast</a>, <a href="#ej-avisos">7. Avisos</a></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="patrones-descomponer" data-k="analizar enunciado por donde empiezo plan diseño">Cómo descomponer un enunciado</h3>
+<p>Antes de escribir código, responde en orden. Cada respuesta elige uno o varios patrones del catálogo.</p>
+<ol>
+<li><b>¿Se puede perder algún dato?</b> No: TCP. Si importa más la velocidad o hay que llegar a muchos equipos a la vez: UDP (<a href="#tcp-o-udp">TCP o UDP</a>).</li>
+<li><b>¿Qué programas hay y quién es servidor de quién?</b> Dibuja cajas y flechas con el puerto de cada servidor. Un programa puede ser servidor de unos y cliente de otro (patrón 10).</li>
+<li><b>¿Qué se dicen?</b> Escribe la tabla de turnos de cada conexión: quién habla primero, con qué tipo (<code>writeUTF</code>, <code>writeInt</code>…) y cuándo acaba: un mensaje (1), una pregunta y su respuesta (2), una palabra clave (3) o un protocolo fijo (4).</li>
+<li><b>¿Cuántos clientes a la vez?</b> De uno en uno: patrón 5. A la vez: patrón 6.</li>
+<li><b>¿Hay varios servidores iguales?</b> En puertos consecutivos: 7. El cliente elige uno: 8. Hay que llegar a todos: 9, o difusión (19) si es UDP.</li>
+<li><b>¿Comparten datos los hilos o llegan datos que hay que comprobar?</b> Registro protegido (12) y validación (11).</li>
+<li><b>¿Cómo termina cada programa?</b> Número fijo de clientes, palabra clave o <code>setSoTimeout</code>. Así no hace falta <code>while (true)</code>.</li>
+</ol>
+<h4 id="patrones-ejemplo-migran">Ejemplo: MiGranServidor, paso 4</h4>
+<div class="table-scroll">
+<table>
+<thead><tr><th scope="col">Programa</th><th scope="col">Patrones</th></tr></thead>
+<tbody>
+<tr><td>Cliente</td><td>8 (intermedio al azar) + 4 (diálogo de tres turnos)</td></tr>
+<tr><td>ServidorIntermedio</td><td>7 (puertos 3000–3004) + 6 (un hilo por cliente)</td></tr>
+<tr><td>ServerIntermedioHilo</td><td>4 con el cliente + 11 + 8 (servidor de datos al azar) + 10 (le reenvía DNI y correo)</td></tr>
+<tr><td>ServidorDatos</td><td>7 (puertos 4000–4004) + 6</td></tr>
+<tr><td>ServidorDatosHilo + BaseDatos</td><td>2 (DNI y correo → respuesta) + 12 (registro con límite)</td></tr>
+</tbody>
+</table>
+</div>
+<h4 id="patrones-ejemplo-azar" data-k="dos servidores aleatorio un mensaje">Ejemplo: mandar un mensaje a uno de dos servidores al azar</h4>
+<p>Dos servidores iguales en puertos consecutivos (7 con <code>N = 2</code>), cada uno con petición-respuesta (2). El cliente elige puerto al azar (8) y, si ese no contesta, prueba el otro. Es <a href="#patron-servidor-azar">ClienteAleatorio</a> con <code>N = 2</code> contra <a href="#patron-rango-puertos">ServidoresRango</a> con <code>N = 2</code>. Si el enunciado pide mandarlo a los dos, cambia el cliente por el bucle de <a href="#patron-enviar-a-todos">enviar a todos</a>.</p>
+<h3 id="patron-rango-puertos" data-k="cinco servidores puertos consecutivos un serversocket por hilo 3000 3004 4000 4004">Varios servidores en un rango de puertos</h3>
+<p>Un <code>ServerSocket</code> escucha en un solo puerto. Para tener N servidores iguales se lanza un hilo por puerto y cada hilo abre el suyo. Dentro de cada hilo, los clientes se atienden de uno en uno o con un hilo por cliente (patrón 6).</p>
+<div class="ficha">
+<p class="ficha-t">Ficha rápida</p>
+<dl>
+<dt>Puerto de cada hilo</dt><dd><code>BASE + i</code>. Cópialo en una variable antes de la lambda: Java solo deja usar variables que no cambian (<code>i</code> cambia en cada vuelta).</dd>
+<dt>Puerto ocupado</dt><dd><code>new ServerSocket</code> lanza <code>BindException</code>: ese hilo termina y los demás siguen.</dd>
+<dt>Final</dt><dd>Número fijo de clientes o <code>setSoTimeout</code> en el <code>ServerSocket</code>.</dd>
+</dl>
+</div>
+<figure class="snippet is-file"><figcaption><span class="lang programacion">Java</span><span class="fname">ServidoresRango.java</span><span class="kind k-file">Archivo completo</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">import</span> java.io.*;
+<span class="hljs-keyword">import</span> java.net.*;
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">ServidoresRango</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> <span class="hljs-variable">BASE</span> = <span class="hljs-number">6030</span>;      <span class="hljs-comment">// puertos 6030, 6031 y 6032</span>
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> <span class="hljs-built_in">N</span> = <span class="hljs-number">3</span>;
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> <span class="hljs-variable">CLIENTES</span> = <span class="hljs-number">2</span>;     <span class="hljs-comment">// cada servidor atiende a dos y termina</span>
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span>(<span class="hljs-built_in">String</span>[] args) {
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-built_in">N</span>; i++) {
+            <span class="hljs-type">int</span> puerto = <span class="hljs-variable">BASE</span> + i;     <span class="hljs-comment">// cada hilo necesita su propia copia del puerto</span>
+            <span class="hljs-keyword">new</span> <span class="hljs-title function_">Thread</span>(() -&gt; <span class="hljs-title function_">atender</span>(puerto), <span class="hljs-string">"srv-"</span> + puerto).<span class="hljs-title function_">start</span>();
+        }
+    }
+
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">atender</span>(<span class="hljs-type">int</span> puerto) {
+        <span class="hljs-keyword">try</span> (<span class="hljs-built_in">ServerSocket</span> ss = <span class="hljs-keyword">new</span> <span class="hljs-title function_">ServerSocket</span>(puerto)) {
+            ss.<span class="hljs-title function_">setSoTimeout</span>(<span class="hljs-number">10_000</span>);   <span class="hljs-comment">// sin clientes en 10 s, accept() lanza SocketTimeoutException</span>
+            <span class="hljs-built_in">System</span>.out.<span class="hljs-title function_">println</span>(<span class="hljs-string">"Escucho en "</span> + puerto);
+            <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> n = <span class="hljs-number">0</span>; n &lt; <span class="hljs-variable">CLIENTES</span>; n++) {
+                <span class="hljs-keyword">try</span> (<span class="hljs-built_in">Socket</span> s = ss.<span class="hljs-title function_">accept</span>();
+                     <span class="hljs-built_in">DataInputStream</span> in = <span class="hljs-keyword">new</span> <span class="hljs-title function_">DataInputStream</span>(s.<span class="hljs-title function_">getInputStream</span>());
+                     <span class="hljs-built_in">DataOutputStream</span> out = <span class="hljs-keyword">new</span> <span class="hljs-title function_">DataOutputStream</span>(s.<span class="hljs-title function_">getOutputStream</span>())) {
+                    <span class="hljs-built_in">String</span> msg = in.<span class="hljs-title function_">readUTF</span>();
+                    out.<span class="hljs-title function_">writeUTF</span>(<span class="hljs-string">"Servidor "</span> + puerto + <span class="hljs-string">" recibe: "</span> + msg);
+                }
+            }
+        } <span class="hljs-keyword">catch</span> (<span class="hljs-built_in">SocketTimeoutException</span> e) {
+            <span class="hljs-built_in">System</span>.out.<span class="hljs-title function_">println</span>(puerto + <span class="hljs-string">": sin clientes, cierro"</span>);
+        } <span class="hljs-keyword">catch</span> (<span class="hljs-built_in">IOException</span> e) {
+            <span class="hljs-built_in">System</span>.out.<span class="hljs-title function_">println</span>(puerto + <span class="hljs-string">": "</span> + e.<span class="hljs-title function_">getMessage</span>());
+        }
+    }
+}</code></pre></figure>
+<aside class="note err"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>El aula sigue adelante sin puerto</b><p>En <code>ServidorIntermedio</code> y <code>ServidorDatos</code> (pasos 2–4), si <code>new ServerSocket(puerto)</code> falla, el <code>catch</code> solo registra el error y el bucle llama a <code>accept()</code> sobre <code>null</code>: el hilo muere con <code>NullPointerException</code>. Abre el <code>ServerSocket</code> en un <code>try</code> que englobe el bucle, como arriba. Además, esas clases heredan de <code>Thread</code> y aun así se envuelven en <code>new Thread(sI)</code>; basta con <code>sI.start()</code>.</p></aside>
+<h3 id="patron-servidor-azar" data-k="aleatorio random math.random repartir carga balanceo elegir uno de varios servidores">Elegir servidor al azar</h3>
+<p>Para repartir los clientes entre N servidores iguales, el cliente calcula al azar el puerto (o el host) antes de conectar.</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th scope="col">Quiero</th><th scope="col">Expresión</th><th scope="col">Resultado</th></tr></thead>
+<tbody>
+<tr><td>Índice de 0 a N−1</td><td><code>(int) (Math.random() * N)</code></td><td>Con N = 2: 0 o 1</td></tr>
+<tr><td>Puerto de BASE a BASE+N−1</td><td><code>BASE + (int) (Math.random() * N)</code></td><td>6030, 6031 o 6032</td></tr>
+<tr><td>Uno de una lista de puertos</td><td><code>PUERTOS[(int) (Math.random() * PUERTOS.length)]</code></td><td><code>int[] PUERTOS = {5000, 7000};</code></td></tr>
+<tr><td>Host y puerto distintos</td><td>Un mismo índice al azar para dos arrays</td><td><code>HOSTS[i]</code> y <code>PUERTOS[i]</code></td></tr>
+<tr><td>Con la clase Random</td><td><code>new Random().nextInt(N)</code></td><td>0 … N−1</td></tr>
+<tr><td>Entre dos extremos</td><td><code>ThreadLocalRandom.current().nextInt(desde, hasta)</code></td><td><code>hasta</code> queda fuera</td></tr>
+</tbody>
+</table>
+</div>
+<aside class="note err"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>El aula suma 1</b><p>MiGranServidor usa <code>(int) (Math.random() * 4 + 1)</code>, que da de 1 a 4: con cinco servidores (3000–3004) nunca elige el primero. Para N servidores multiplica por N y no sumes nada. Ver <a href="#mi-gran-servidor">los fallos del proyecto</a>.</p></aside>
+<p>Si el servidor elegido no está arrancado, <code>new Socket</code> lanza <code>ConnectException</code>. Este cliente prueba entonces el siguiente del rango, en círculo, hasta haberlos probado todos:</p>
+<figure class="snippet is-file"><figcaption><span class="lang programacion">Java</span><span class="fname">ClienteAleatorio.java</span><span class="kind k-file">Archivo completo</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">import</span> java.io.*;
+<span class="hljs-keyword">import</span> java.net.*;
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">ClienteAleatorio</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-built_in">String</span> <span class="hljs-variable">HOST</span> = <span class="hljs-string">"localhost"</span>;
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> <span class="hljs-variable">BASE</span> = <span class="hljs-number">6030</span>;
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> <span class="hljs-built_in">N</span> = <span class="hljs-number">3</span>;            <span class="hljs-comment">// servidores en BASE … BASE + N - 1</span>
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span>(<span class="hljs-built_in">String</span>[] args) {
+        <span class="hljs-built_in">String</span> mensaje = args.length &gt; <span class="hljs-number">0</span> ? args[<span class="hljs-number">0</span>] : <span class="hljs-string">"hola"</span>;
+        <span class="hljs-type">int</span> primero = (<span class="hljs-type">int</span>) (<span class="hljs-built_in">Math</span>.<span class="hljs-title function_">random</span>() * <span class="hljs-built_in">N</span>);   <span class="hljs-comment">// 0 … N-1</span>
+        <span class="hljs-type">boolean</span> enviado = <span class="hljs-literal">false</span>;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-built_in">N</span> &amp;&amp; !enviado; i++) {
+            <span class="hljs-type">int</span> puerto = <span class="hljs-variable">BASE</span> + (primero + i) % <span class="hljs-built_in">N</span>; <span class="hljs-comment">// si falla, prueba el siguiente</span>
+            <span class="hljs-keyword">try</span> (<span class="hljs-built_in">Socket</span> s = <span class="hljs-keyword">new</span> <span class="hljs-title function_">Socket</span>(<span class="hljs-variable">HOST</span>, puerto);
+                 <span class="hljs-built_in">DataOutputStream</span> out = <span class="hljs-keyword">new</span> <span class="hljs-title function_">DataOutputStream</span>(s.<span class="hljs-title function_">getOutputStream</span>());
+                 <span class="hljs-built_in">DataInputStream</span> in = <span class="hljs-keyword">new</span> <span class="hljs-title function_">DataInputStream</span>(s.<span class="hljs-title function_">getInputStream</span>())) {
+                out.<span class="hljs-title function_">writeUTF</span>(mensaje);
+                <span class="hljs-built_in">System</span>.out.<span class="hljs-title function_">println</span>(in.<span class="hljs-title function_">readUTF</span>());
+                enviado = <span class="hljs-literal">true</span>;
+            } <span class="hljs-keyword">catch</span> (<span class="hljs-built_in">ConnectException</span> e) {
+                <span class="hljs-built_in">System</span>.out.<span class="hljs-title function_">println</span>(<span class="hljs-string">"Nadie en "</span> + puerto + <span class="hljs-string">", pruebo otro"</span>);
+            } <span class="hljs-keyword">catch</span> (<span class="hljs-built_in">IOException</span> e) {
+                <span class="hljs-built_in">System</span>.out.<span class="hljs-title function_">println</span>(<span class="hljs-string">"Error con "</span> + puerto + <span class="hljs-string">": "</span> + e.<span class="hljs-title function_">getMessage</span>());
+            }
+        }
+        <span class="hljs-keyword">if</span> (!enviado) <span class="hljs-built_in">System</span>.out.<span class="hljs-title function_">println</span>(<span class="hljs-string">"Ningún servidor disponible"</span>);
+    }
+}</code></pre></figure>
+<h4 id="patron-servidor-azar-probar">Probarlo</h4>
+<figure class="snippet"><figcaption><span class="lang">Terminal</span><span class="kind k-ref">Consulta</span></figcaption><pre><code># terminal 1
+java ServidoresRango.java
+# terminal 2: varias veces
+java ClienteAleatorio.java a</code></pre></figure>
+<figure class="snippet"><figcaption><span class="lang">Texto</span><span class="fname">Cuatro clientes con los tres servidores arrancados</span><span class="kind k-ref">Consulta</span></figcaption><pre><code>Servidor 6030 recibe: a
+Servidor 6031 recibe: b
+Servidor 6031 recibe: c
+Servidor 6032 recibe: d</code></pre></figure>
+<figure class="snippet"><figcaption><span class="lang">Texto</span><span class="fname">Solo está arrancado el 6031</span><span class="kind k-ref">Consulta</span></figcaption><pre><code>Nadie en 6032, pruebo otro
+Nadie en 6030, pruebo otro
+Servidor 6031 recibe: z</code></pre></figure>
+<h4 id="patron-enviar-a-todos" data-k="todos los servidores mismo mensaje a varios">Enviar a todos los servidores</h4>
+<p>En vez de elegir uno, se recorre el rango y se abre una conexión con cada servidor. Un servidor caído no detiene el envío a los demás. En UDP, si todos escuchan en el mismo puerto de equipos distintos, basta un datagrama de <a href="#broadcast">difusión</a> o un <a href="#multicast">grupo multicast</a>.</p>
+<figure class="snippet"><figcaption><span class="lang programacion">Java</span><span class="fname">ClienteTodos.java</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-built_in">N</span>; i++) {
+    <span class="hljs-type">int</span> puerto = <span class="hljs-variable">BASE</span> + i;
+    <span class="hljs-keyword">try</span> (<span class="hljs-built_in">Socket</span> s = <span class="hljs-keyword">new</span> <span class="hljs-title function_">Socket</span>(<span class="hljs-variable">HOST</span>, puerto);
+         <span class="hljs-built_in">DataOutputStream</span> out = <span class="hljs-keyword">new</span> <span class="hljs-title function_">DataOutputStream</span>(s.<span class="hljs-title function_">getOutputStream</span>());
+         <span class="hljs-built_in">DataInputStream</span> in = <span class="hljs-keyword">new</span> <span class="hljs-title function_">DataInputStream</span>(s.<span class="hljs-title function_">getInputStream</span>())) {
+        out.<span class="hljs-title function_">writeUTF</span>(<span class="hljs-string">"aviso para todos"</span>);
+        <span class="hljs-built_in">System</span>.out.<span class="hljs-title function_">println</span>(in.<span class="hljs-title function_">readUTF</span>());
+    } <span class="hljs-keyword">catch</span> (<span class="hljs-built_in">IOException</span> e) {
+        <span class="hljs-built_in">System</span>.out.<span class="hljs-title function_">println</span>(puerto + <span class="hljs-string">" no responde: "</span> + e.<span class="hljs-title function_">getMessage</span>());
+    }
+}</code></pre></figure>
+</section>
+
 <section class="block" style="--h:#1d4ed8">
-<h2 id="conceptos"><span class="num">2</span>Conceptos de red</h2>
+<h2 id="conceptos"><span class="num">3</span>Conceptos de red</h2>
 <h3 id="modelo-tcp-ip" data-k="capas pila protocolos arpanet osi">Modelo TCP/IP</h3>
 <p>Cuatro capas. La de red lleva el paquete al equipo; la de transporte, a la aplicación.</p>
 <div class="table-scroll">
@@ -474,14 +677,14 @@ article p kbd{display:inline-block;padding:.05em .35em;border:1px solid var(--ru
 </section>
 
 <section class="block" style="--h:#7c3aed">
-<h2 id="tcp"><span class="num">3</span>Sockets TCP</h2>
+<h2 id="tcp"><span class="num">4</span>Sockets TCP</h2>
 <h3 id="tcp-servidor" data-k="serversocket accept publicar puerto escuchar">Servidor TCP</h3>
 <div class="ficha">
 <p class="ficha-t">Ficha rápida</p>
 <dl>
 <dt>1. Publicar puerto</dt><dd><code>ServerSocket skServidor = new ServerSocket(PUERTO);</code></dd>
 <dt>2. Esperar cliente</dt><dd><code>Socket sCliente = skServidor.accept();</code> bloquea hasta que alguien se conecta y devuelve el socket para hablar con él.</dd>
-<dt>3. Enviar y recibir</dt><dd>Flujos sobre <code>sCliente</code> (<a href="#tcp-flujos">3.3</a>).</dd>
+<dt>3. Enviar y recibir</dt><dd>Flujos sobre <code>sCliente</code> (<a href="#tcp-flujos">flujos</a>).</dd>
 <dt>4. Cerrar</dt><dd><code>sCliente.close();</code> El <code>ServerSocket</code> sigue escuchando para el siguiente.</dd>
 </dl>
 </div>
@@ -585,7 +788,7 @@ Ya se han atendido los <span class="hljs-number">3</span> clientes</code></pre><
 </section>
 
 <section class="block" style="--h:#b45309">
-<h2 id="udp"><span class="num">4</span>Sockets UDP</h2>
+<h2 id="udp"><span class="num">5</span>Sockets UDP</h2>
 <h3 id="udp-clases" data-k="datagramsocket datagrampacket datagrama sin conexion">Las dos clases</h3>
 <div class="ficha">
 <p class="ficha-t">Ficha rápida</p>
@@ -743,7 +946,7 @@ Ya se han atendido los <span class="hljs-number">3</span> clientes</code></pre><
 </section>
 
 <section class="block" style="--h:#be185d">
-<h2 id="difusion"><span class="num">5</span>Broadcast y multicast</h2>
+<h2 id="difusion"><span class="num">6</span>Broadcast y multicast</h2>
 <h3 id="tipos-envio" data-k="unicast difusion multidifusion grupo">Unicast, broadcast y multicast</h3>
 <div class="table-scroll">
 <table>
@@ -847,7 +1050,7 @@ Ya se han atendido los <span class="hljs-number">3</span> clientes</code></pre><
 </section>
 
 <section class="block" style="--h:#15803d">
-<h2 id="concurrente"><span class="num">6</span>Servidores concurrentes</h2>
+<h2 id="concurrente"><span class="num">7</span>Servidores concurrentes</h2>
 <h3 id="servidor-concurrente" data-k="multihilo thread hilo por cliente varios clientes a la vez secretaria">Servidor concurrente</h3>
 <p>El hilo principal solo acepta; cada cliente aceptado pasa a su propio hilo, que dialoga con él. Así un cliente lento no bloquea a los demás. Es la estructura de <code>ServidorIntermedio</code> + <code>ServerIntermedioHilo</code>.</p>
 <figure class="snippet is-file"><figcaption><span class="lang programacion">Java</span><span class="fname">ServidorConcurrente.java</span><span class="kind k-file">Archivo completo</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">import</span> java.io.*;
@@ -972,7 +1175,7 @@ Cliente ◀── "se ha agregado correctamente" | "no se ha agregado…" | "err
 </section>
 
 <section class="block" style="--h:#0e7490">
-<h2 id="ejemplos"><span class="num">7</span>Ejemplos completos</h2>
+<h2 id="ejemplos"><span class="num">8</span>Ejemplos completos</h2>
 <h3 id="ejemplos-indice" data-busqueda="entrada">Qué ejemplo practica cada concepto</h3>
 <p>Ocho programas completos y probados. Cada archivo se explica por pasos, con el trozo de código de cada paso, y al final se puede desplegar entero para copiarlo. Los servidores atienden un número fijo de clientes o se cierran solos tras unos segundos sin actividad, sin <code>while (true)</code>.</p>
 <div class="table-scroll">
@@ -1789,7 +1992,7 @@ Ana dice: Reunión a las 10 (prioridad 2)</code></pre></figure>
 <h4 id="ej-descubrir-buscador">Buscador.java</h4>
 <p>Difunde la pregunta y lista los servidores.</p>
 <h5>Paso 1. Activar la difusión</h5>
-<p>Sin <code>setBroadcast(true)</code>, enviar a una dirección de difusión da error. La dirección se puede pasar por argumentos; por defecto, toda la red local.</p>
+<p>En Java 25 un <code>DatagramSocket</code> ya permite difundir (<code>getBroadcast()</code> devuelve <code>true</code>); <code>setBroadcast(true)</code> deja claro el propósito y algunos sistemas lo exigen. La dirección se puede pasar por argumentos; por defecto, toda la red local.</p>
 <figure class="snippet"><figcaption><span class="lang programacion">Java</span><span class="fname">Buscador.java</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">import</span> java.io.IOException;
 <span class="hljs-keyword">import</span> java.net.*;
 
@@ -2301,8 +2504,162 @@ x12345678Azz: Formato incorrecto</code></pre></figure>
 <p>Con tres inscritos, el cuarto recibe <code>Inscripción completa</code>. Al cerrarse, el servidor de datos muestra el registro final.</p>
 </section>
 
+<section class="block" style="--h:#4338ca">
+<h2 id="api"><span class="num">9</span>Referencia de la API</h2>
+<h3 id="api-como-leer" data-k="parametros argumentos metodo constructor que lanza excepcion firma documentacion oficial javadoc">Cómo leer esta referencia</h3>
+<p>Solo lo que se usa en la unidad, del paquete <code>java.net</code> y de <code>java.io</code>. Las firmas se han comprobado con <code>javap</code> del JDK 25 instalado y el comportamiento sigue la <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/net/package-summary.html">documentación oficial de Java 25</a>, traducida. Las excepciones de cada fila son las que hay que esperar; todas las de red heredan de <code>IOException</code>, así que un <code>catch (IOException e)</code> las recoge. Qué hacer ante cada una: <a href="#errores-frecuentes">Errores frecuentes</a>.</p>
+<h3 id="api-serversocket" data-k="java.net.serversocket cola backlog">ServerSocket</h3>
+<p>Servidor TCP: espera conexiones en un puerto. <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/net/ServerSocket.html">Javadoc oficial</a>.</p>
+<div class="table-scroll ancha">
+<table class="api-table">
+<colgroup><col><col><col><col></colgroup>
+<thead><tr><th scope="col">Miembro</th><th scope="col">Parámetros</th><th scope="col">Qué hace o devuelve</th><th scope="col">Excepciones y notas</th></tr></thead>
+<tbody>
+<tr><td><code>ServerSocket(int puerto)</code></td><td><code>puerto</code>: 0–65535; 0 = el sistema elige uno libre</td><td>Abre el puerto y escucha en todas las interfaces. Encola hasta 50 conexiones pendientes.</td><td><code>BindException</code> si el puerto está ocupado o es menor que 1024 sin permisos. <code>Illegal<wbr>Argument<wbr>Exception</code> fuera de rango.</td></tr>
+<tr><td><code>ServerSocket(int puerto, int cola)</code></td><td><code>cola</code>: conexiones que esperan a <code>accept()</code>; 0 o menos = 50</td><td>Igual, con otra longitud de cola.</td><td>Las mismas.</td></tr>
+<tr><td><code>ServerSocket(int puerto, int cola, InetAddress dir)</code></td><td><code>dir</code>: IP local donde escuchar; <code>null</code> = todas</td><td>Con <code>127.0.0.1</code> solo admite clientes del mismo equipo.</td><td>Las mismas.</td></tr>
+<tr><td><code>accept()</code></td><td>—</td><td>Bloquea hasta que llega un cliente y devuelve un <code>Socket</code> nuevo conectado a él. El <code>ServerSocket</code> sigue escuchando.</td><td><code>Socket<wbr>Timeout<wbr>Exception</code> si vence <code>setSoTimeout</code> (el servidor sigue válido). <code>SocketException</code> si otro hilo lo cierra.</td></tr>
+<tr><td><code>setSoTimeout(int ms)</code></td><td><code>ms</code>: 0 = sin límite (por defecto)</td><td>Tiempo máximo que espera cada <code>accept()</code>.</td><td><code>SocketException</code></td></tr>
+<tr><td><code>getLocalPort()</code></td><td>—</td><td>Puerto en el que escucha; útil si se abrió con 0.</td><td><code>-1</code> si aún no está ligado a un puerto.</td></tr>
+<tr><td><code>close()</code></td><td>—</td><td>Deja de escuchar. No cierra los <code>Socket</code> ya aceptados.</td><td>Los <code>accept()</code> bloqueados lanzan <code>SocketException</code>.</td></tr>
+<tr><td><code>isClosed()</code> · <code>isBound()</code></td><td>—</td><td>Estado del servidor.</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="api-socket" data-k="java.net.socket conectar connect shutdownoutput">Socket</h3>
+<p>Un extremo de una conexión TCP, en el cliente o el aceptado en el servidor. <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/net/Socket.html">Javadoc oficial</a>.</p>
+<div class="table-scroll ancha">
+<table class="api-table">
+<colgroup><col><col><col><col></colgroup>
+<thead><tr><th scope="col">Miembro</th><th scope="col">Parámetros</th><th scope="col">Qué hace o devuelve</th><th scope="col">Excepciones y notas</th></tr></thead>
+<tbody>
+<tr><td><code>Socket(String host, int puerto)</code></td><td><code>host</code>: nombre o IP en texto; <code>null</code> = este equipo</td><td>Crea el socket y conecta. Al volver ya se puede usar.</td><td><code>Unknown<wbr>Host<wbr>Exception</code> si el nombre no se resuelve. <code>Connect<wbr>Exception</code> («Conexión rehusada») si nadie escucha.</td></tr>
+<tr><td><code>Socket(InetAddress dir, int puerto)</code></td><td><code>dir</code>: dirección ya resuelta</td><td>Igual que el anterior.</td><td><code>Connect<wbr>Exception</code></td></tr>
+<tr><td><code>Socket()</code> + <code>connect(SocketAddress destino, int ms)</code></td><td><code>destino</code>: <code>new Inet<wbr>Socket<wbr>Address(host, puerto)</code>; <code>ms</code>: límite para conectar, 0 = sin límite</td><td>Conecta con tiempo máximo.</td><td><code>Socket<wbr>Timeout<wbr>Exception</code> si vence; <code>Connect<wbr>Exception</code>.</td></tr>
+<tr><td><code>getInputStream()</code> · <code>getOutputStream()</code></td><td>—</td><td>Flujos de bytes del socket; se envuelven en <a href="#api-flujos">flujos de datos</a>. Cerrar cualquiera de los dos cierra el socket.</td><td><code>IOException</code> si el socket está cerrado o sin conectar.</td></tr>
+<tr><td><code>setSoTimeout(int ms)</code></td><td><code>ms</code>: 0 = sin límite</td><td>Tiempo máximo de cada lectura (<code>read</code>, <code>readUTF</code>…).</td><td>Al vencer, <code>Socket<wbr>Timeout<wbr>Exception</code>; el socket sigue válido.</td></tr>
+<tr><td><code>shutdownOutput()</code></td><td>—</td><td>Avisa de que ya no se enviará más, sin cerrar la lectura. El otro extremo recibe fin de flujo.</td><td>Allí <code>readUTF</code> lanza <code>EOFException</code>.</td></tr>
+<tr><td><code>getInetAddress()</code> · <code>getPort()</code></td><td>—</td><td>IP y puerto del otro extremo.</td><td><a href="#tcp-datos-socket">Datos de un socket</a></td></tr>
+<tr><td><code>getLocalAddress()</code> · <code>getLocalPort()</code></td><td>—</td><td>IP y puerto de este extremo.</td><td>—</td></tr>
+<tr><td><code>close()</code></td><td>—</td><td>Cierra el socket y sus flujos.</td><td>Un hilo bloqueado leyendo recibe <code>SocketException</code>.</td></tr>
+<tr><td><code>isConnected()</code> · <code>isClosed()</code></td><td>—</td><td><code>isConnected()</code> dice si llegó a conectarse: sigue a <code>true</code> después de <code>close()</code>.</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="api-flujos" data-k="writeutf readutf writeint readint writedouble readdouble flujos de datos tipos">DataOutputStream y DataInputStream</h3>
+<p>Escriben y leen tipos de Java sobre los flujos del socket. Cada lectura bloquea hasta que llegan todos sus bytes; si el otro extremo cierra antes, lanza <code>EOFException</code>. Los tipos no se comprueban: leer con <code>readInt</code> lo escrito con <code>writeUTF</code> da un número sin sentido, no un error. <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/DataOutputStream.html">Javadoc oficial</a>.</p>
+<div class="table-scroll ancha">
+<table class="api-table datos">
+<colgroup><col><col><col><col></colgroup>
+<thead><tr><th scope="col">Escribir</th><th scope="col">Leer</th><th scope="col">Bytes en la red</th><th scope="col">Notas</th></tr></thead>
+<tbody>
+<tr><td><code>writeUTF(String s)</code></td><td><code>readUTF()</code></td><td>2 + bytes del texto</td><td>Máximo 65 535 bytes; si no, <code>UTFData<wbr>Format<wbr>Exception</code>.</td></tr>
+<tr><td><code>writeInt(int v)</code></td><td><code>readInt()</code></td><td>4</td><td>—</td></tr>
+<tr><td><code>writeLong(long v)</code></td><td><code>readLong()</code></td><td>8</td><td>—</td></tr>
+<tr><td><code>writeDouble(double v)</code></td><td><code>readDouble()</code></td><td>8</td><td>—</td></tr>
+<tr><td><code>writeBoolean(boolean v)</code></td><td><code>readBoolean()</code></td><td>1</td><td>—</td></tr>
+<tr><td><code>writeChar(int v)</code></td><td><code>readChar()</code></td><td>2</td><td>—</td></tr>
+<tr><td><code>write(byte[] b)</code></td><td><code>readFully(byte[] b)</code></td><td><code>b.length</code></td><td><code>readFully</code> espera hasta llenar el array.</td></tr>
+<tr><td><code>PrintWriter(out, true)</code> + <code>println(s)</code></td><td><code>BufferedReader(new Input<wbr>Stream<wbr>Reader(in))</code> + <code>readLine()</code></td><td>Texto y salto de línea</td><td>Alternativa por líneas. <code>true</code> vacía tras cada <code>println</code>; <code>readLine()</code> devuelve <code>null</code> cuando el otro cierra.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="api-datagramsocket" data-k="java.net.datagramsocket send receive udp">DatagramSocket</h3>
+<p>Buzón UDP: envía y recibe datagramas sueltos, sin conexión. <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/net/DatagramSocket.html">Javadoc oficial</a>.</p>
+<div class="table-scroll ancha">
+<table class="api-table">
+<colgroup><col><col><col><col></colgroup>
+<thead><tr><th scope="col">Miembro</th><th scope="col">Parámetros</th><th scope="col">Qué hace o devuelve</th><th scope="col">Excepciones y notas</th></tr></thead>
+<tbody>
+<tr><td><code>DatagramSocket()</code></td><td>—</td><td>Socket en un puerto libre que elige el sistema. Para enviar y recibir la respuesta por ese mismo puerto.</td><td><code>SocketException</code></td></tr>
+<tr><td><code>DatagramSocket(int puerto)</code></td><td><code>puerto</code>: donde recibir</td><td>Escucha en ese puerto en todas las interfaces. Para receptores y servidores.</td><td><code>BindException</code> si está ocupado.</td></tr>
+<tr><td><code>DatagramSocket(int puerto, InetAddress dir)</code></td><td><code>dir</code>: IP local</td><td>Solo recibe lo que llega a esa IP; con <code>localhost</code> no recibe de otros equipos.</td><td><a href="#udp-puertos-misma-maquina">Puertos en la misma máquina</a></td></tr>
+<tr><td><code>send(DatagramPacket p)</code></td><td><code>p</code>: datos, longitud, IP y puerto de destino</td><td>Envía un datagrama. No espera ni confirma la entrega.</td><td><code>Illegal<wbr>Argument<wbr>Exception</code> si el paquete no tiene destino.</td></tr>
+<tr><td><code>receive(DatagramPacket p)</code></td><td><code>p</code>: paquete con buffer vacío</td><td>Bloquea hasta que llega un datagrama y rellena datos, longitud, IP y puerto del remitente. Lo que no cabe en el buffer se pierde.</td><td><code>Socket<wbr>Timeout<wbr>Exception</code> si vence <code>setSoTimeout</code>.</td></tr>
+<tr><td><code>setSoTimeout(int ms)</code></td><td><code>ms</code>: 0 = sin límite</td><td>Tiempo máximo de cada <code>receive</code>.</td><td><code>SocketException</code></td></tr>
+<tr><td><code>setBroadcast(boolean on)</code></td><td><code>true</code>: permitir difusión</td><td>Permite enviar a direcciones de difusión. En Java 25 ya viene activado (<code>getBroadcast()</code> devuelve <code>true</code>); llamarlo deja claro el propósito.</td><td><code>SocketException</code></td></tr>
+<tr><td><code>connect(InetAddress dir, int puerto)</code> · <code>disconnect()</code></td><td>Extremo remoto</td><td>Fija el único extremo con el que se habla: <code>send</code> y <code>receive</code> solo con él.</td><td>—</td></tr>
+<tr><td><code>getLocalPort()</code></td><td>—</td><td>Puerto local, también el elegido por el sistema.</td><td>—</td></tr>
+<tr><td><code>close()</code></td><td>—</td><td>Libera el puerto.</td><td>Un <code>receive</code> bloqueado lanza <code>SocketException</code>.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="api-datagrampacket" data-k="java.net.datagrampacket getdata getlength getaddress getport paquete">DatagramPacket</h3>
+<p>Un datagrama: bytes, longitud y, al enviar, el destino. <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/net/DatagramPacket.html">Javadoc oficial</a>.</p>
+<div class="table-scroll ancha">
+<table class="api-table">
+<colgroup><col><col><col><col></colgroup>
+<thead><tr><th scope="col">Miembro</th><th scope="col">Parámetros</th><th scope="col">Qué hace o devuelve</th><th scope="col">Excepciones y notas</th></tr></thead>
+<tbody>
+<tr><td><code>DatagramPacket(byte[] buf, int longitud)</code></td><td><code>buf</code>: espacio para recibir; <code>longitud</code> ≤ <code>buf.length</code></td><td>Paquete vacío para <code>receive</code>.</td><td><code>Illegal<wbr>Argument<wbr>Exception</code> si <code>longitud</code> supera el array.</td></tr>
+<tr><td><code>DatagramPacket(byte[] buf, int longitud, InetAddress dir, int puerto)</code></td><td>Datos, cuántos bytes enviar (<code>buf.length</code>) y destino</td><td>Paquete para <code>send</code>.</td><td>La misma.</td></tr>
+<tr><td><code>DatagramPacket(byte[] buf, int longitud, SocketAddress destino)</code></td><td><code>destino</code>: <code>new Inet<wbr>Socket<wbr>Address(host, puerto)</code> o <code>p.get<wbr>Socket<wbr>Address()</code></td><td>Igual que el anterior.</td><td>La misma.</td></tr>
+<tr><td><code>getData()</code></td><td>—</td><td>El array entero, no solo lo recibido.</td><td>Úsalo siempre con <code>getLength()</code>.</td></tr>
+<tr><td><code>getLength()</code></td><td>—</td><td>Bytes recibidos (o que se van a enviar).</td><td>—</td></tr>
+<tr><td><code>getAddress()</code> · <code>getPort()</code></td><td>—</td><td>Al recibir: IP y puerto del remitente. Al enviar: los del destino.</td><td><a href="#udp-responder">Responder al remitente</a></td></tr>
+<tr><td><code>get<wbr>Socket<wbr>Address()</code></td><td>—</td><td>Los dos anteriores juntos, listos para el paquete de respuesta.</td><td>—</td></tr>
+<tr><td><code>setData(byte[] buf)</code> · <code>setLength(int n)</code></td><td>Nuevo contenido o longitud</td><td>Para reutilizar el paquete.</td><td>Reutilizar el mismo paquete en varios <code>receive</code> funciona (comprobado: un mensaje corto no recorta el siguiente).</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="api-multicastsocket" data-k="java.net.multicastsocket joingroup leavegroup ttl grupo">MulticastSocket</h3>
+<p>Socket UDP para grupos multicast (IP de 224.0.0.0 a 239.255.255.255). <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/net/MulticastSocket.html">Javadoc oficial</a>.</p>
+<div class="table-scroll ancha">
+<table class="api-table">
+<colgroup><col><col><col><col></colgroup>
+<thead><tr><th scope="col">Miembro</th><th scope="col">Parámetros</th><th scope="col">Qué hace o devuelve</th><th scope="col">Excepciones y notas</th></tr></thead>
+<tbody>
+<tr><td><code>MulticastSocket(int puerto)</code></td><td><code>puerto</code>: el del grupo</td><td><code>DatagramSocket</code> que puede unirse a grupos. Varios programas del mismo equipo pueden abrir el mismo puerto.</td><td><code>IOException</code></td></tr>
+<tr><td><code>joinGroup(SocketAddress grupo, Network<wbr>Interface interfaz)</code></td><td><code>grupo</code>: <code>new Inet<wbr>Socket<wbr>Address(ip, 0)</code> con una IP de clase D; <code>interfaz</code>: <code>null</code> = la de por defecto</td><td>Empieza a recibir lo que se envía al grupo.</td><td><code>SocketException</code> si la IP no es multicast.</td></tr>
+<tr><td><code>leaveGroup(SocketAddress grupo, Network<wbr>Interface interfaz)</code></td><td>Los mismos</td><td>Deja de recibir del grupo.</td><td><code>IOException</code></td></tr>
+<tr><td><code>joinGroup(InetAddress)</code> · <code>leaveGroup(InetAddress)</code></td><td><code>grupo</code>: IP del grupo</td><td>La forma de los ejemplos del aula.</td><td>Obsoletas desde Java 14: compilan con aviso y funcionan.</td></tr>
+<tr><td><code>setTimeToLive(int ttl)</code></td><td><code>ttl</code>: 0–255; por defecto 1</td><td>Cuántos routers puede cruzar el datagrama. 1 = solo la red local.</td><td><code>Illegal<wbr>Argument<wbr>Exception</code> fuera de rango.</td></tr>
+<tr><td><code>send</code> · <code>receive</code></td><td>—</td><td>Heredados de <code>DatagramSocket</code>.</td><td>Para enviar al grupo no hace falta unirse.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="api-inetaddress" data-k="getbyname resolver nombre direccion ip">InetAddress e InetSocketAddress</h3>
+<p>Direcciones IP y pares IP:puerto. El resto de métodos de <code>InetAddress</code> está en <a href="#inetaddress">Fuera del temario</a>. <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/net/InetAddress.html">Javadoc oficial</a>.</p>
+<div class="table-scroll ancha">
+<table class="api-table">
+<colgroup><col><col><col><col></colgroup>
+<thead><tr><th scope="col">Miembro</th><th scope="col">Parámetros</th><th scope="col">Qué hace o devuelve</th><th scope="col">Excepciones y notas</th></tr></thead>
+<tbody>
+<tr><td><code>InetAddress.getByName(String host)</code></td><td><code>host</code>: nombre o IP en texto</td><td>Resuelve el nombre por DNS; si ya es una IP no consulta nada. <code>null</code> = este equipo.</td><td><code>Unknown<wbr>Host<wbr>Exception</code></td></tr>
+<tr><td><code>InetAddress.get<wbr>Loopback<wbr>Address()</code></td><td>—</td><td><code>127.0.0.1</code>, sin excepciones.</td><td>—</td></tr>
+<tr><td><code>getHostAddress()</code></td><td>—</td><td>La IP en texto, por ejemplo <code>192.168.1.10</code>.</td><td>—</td></tr>
+<tr><td><code>is<wbr>Multicast<wbr>Address()</code></td><td>—</td><td><code>true</code> entre <code>224.0.0.0</code> y <code>239.255.255.255</code>.</td><td>—</td></tr>
+<tr><td><code>new Inet<wbr>Socket<wbr>Address(String host, int puerto)</code></td><td>Nombre o IP y puerto</td><td>IP y puerto juntos; resuelve el nombre al crearla. La piden <code>connect</code>, <code>joinGroup</code> y <code>DatagramPacket</code>.</td><td><code>Illegal<wbr>Argument<wbr>Exception</code> si el puerto no está en 0–65535.</td></tr>
+<tr><td><code>new Inet<wbr>Socket<wbr>Address(int puerto)</code></td><td>Puerto</td><td>Dirección comodín: todas las interfaces de este equipo.</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="api-objetos" data-k="serializable objectoutputstream objectinputstream bytearrayoutputstream bytearrayinputstream writeobject readobject">Flujos de objetos y de bytes</h3>
+<p>Para mandar números u objetos dentro de un datagrama; uso completo en <a href="#udp-objetos">Objetos y números por UDP</a>. <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectOutputStream.html">Javadoc oficial</a>.</p>
+<div class="table-scroll ancha">
+<table class="api-table">
+<colgroup><col><col><col><col></colgroup>
+<thead><tr><th scope="col">Miembro</th><th scope="col">Parámetros</th><th scope="col">Qué hace o devuelve</th><th scope="col">Excepciones y notas</th></tr></thead>
+<tbody>
+<tr><td><code>new Byte<wbr>Array<wbr>Output<wbr>Stream()</code> + <code>toByteArray()</code></td><td>—</td><td>Guarda en memoria lo escrito; <code>toByteArray()</code> da el <code>byte[]</code> del datagrama.</td><td>—</td></tr>
+<tr><td><code>new Object<wbr>Output<wbr>Stream(OutputStream out)</code> + <code>writeObject(Object o)</code></td><td><code>o</code>: objeto <code>Serializable</code></td><td>Convierte el objeto en bytes. Ciérralo o llama a <code>flush()</code> antes de <code>toByteArray()</code>.</td><td><code>Not<wbr>Serializable<wbr>Exception</code> si la clase no implementa <code>Serializable</code>.</td></tr>
+<tr><td><code>new Byte<wbr>Array<wbr>Input<wbr>Stream(byte[] buf, int desde, int longitud)</code></td><td><code>p.getData(), 0, p.getLength()</code></td><td>Lee del array recibido, solo la parte útil.</td><td>—</td></tr>
+<tr><td><code>new Object<wbr>Input<wbr>Stream(InputStream in)</code> + <code>readObject()</code></td><td>—</td><td>Reconstruye el objeto como <code>Object</code>: haz un cast al tipo esperado.</td><td><code>Class<wbr>Not<wbr>Found<wbr>Exception</code> si el receptor no tiene la clase. Si el datagrama llegó cortado, <code>EOFException</code> o <code>Stream<wbr>Corrupted<wbr>Exception</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<aside class="note err"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>Objetos sobre TCP</b><p>El constructor de <code>Object<wbr>Input<wbr>Stream</code> se bloquea hasta leer la cabecera que escribe el <code>Object<wbr>Output<wbr>Stream</code> del otro lado. Si los dos extremos crean primero el de entrada, se esperan para siempre: crea antes el <code>Object<wbr>Output<wbr>Stream</code> en los dos.</p></aside>
+</section>
+
 <section class="block" style="--h:#475569">
-<h2 id="ejecutar-diagnosticar"><span class="num">8</span>Ejecutar y diagnosticar</h2>
+<h2 id="ejecutar-diagnosticar"><span class="num">10</span>Ejecutar y diagnosticar</h2>
 <h3 id="ejecutar" data-k="lanzar arrancar orden terminal netbeans java fichero">Ejecutar y probar</h3>
 <ol>
 <li>Arranca primero el que escucha: servidor TCP, receptor UDP o receptor multicast.</li>
@@ -2343,7 +2700,7 @@ java Cliente.java
 </section>
 
 <section class="block" style="--h:#78716c">
-<h2 id="fuera-temario"><span class="num">9</span>Fuera del temario</h2>
+<h2 id="fuera-temario"><span class="num">11</span>Fuera del temario</h2>
 <h3 id="no-impartir">Carpetas NOimpartir</h3>
 <p>Los ejemplos del aula marcan estas carpetas como no impartidas. Se resumen por si aparecen; no son materia del tema.</p>
 <h3 id="inetaddress" data-k="getlocalhost getloopbackaddress gethostaddress gethostname getcanonicalhostname">InetAddress</h3>
@@ -2374,6 +2731,222 @@ java Cliente.java
 <aside class="note key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>new URL(String) obsoleto</b><p>Desde Java 20, <code>new URL("…")</code> compila con aviso. La forma actual es <code>URI.create("…").toURL()</code>.</p></aside>
 <h3 id="chat-multicast">Chat multicast con interfaz</h3>
 <p><code>p19_UDP_muticastCHAT_error_NOimpartir</code> es un chat Swing a medio hacer: las líneas que crean los hilos de envío y recepción están comentadas con <code>//error</code> y <code>Envio</code> lanza <code>UnsupportedOperationException</code>. No funciona tal cual.</p>
+</section>
+<section class="block" style="--h:#9a3412">
+<h2 id="ejercicios-propuestos"><span class="num">12</span>Ejercicios propuestos</h2>
+<p>Nueve ejercicios de TCP con el mismo enfoque y el mismo nivel que los del aula, pero con otra temática. Hay tres grupos:</p>
+<ul>
+<li>Dos de calentamiento, como los ejemplos de <code>p04</code> y <code>Tema3</code>.</li>
+<li>Un proyecto en cuatro pasos que sigue a MiGranServidor paso a paso.</li>
+<li>Tres simulacros al nivel del paso 4, que es lo más parecido al examen.</li>
+</ul>
+<p>No llevan solución. Debajo de cada uno tienes de qué ejercicio del aula sale, qué patrones usar, qué repasar, cómo comprobar que funciona y dónde suele fallar.</p>
+<aside class="note go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Cómo trabajarlos</b><p>Escríbelos como en el aula: una clase por programa, los servidores en hilos (<code>extends Thread</code> o <code>Runnable</code>) y el registro compartido en una clase con métodos <code>static</code>. Antes de programar, aplica <a href="#patrones-descomponer">Cómo descomponer un enunciado</a>: dibuja las cajas con sus puertos y escribe la tabla de turnos. No copies los fallos del original (<code>* 4 + 1</code>, <code>ServerSocket</code> nulo, <code>find()</code> en vez de <code>matches</code>): están señalados en cada ejercicio.</p></aside>
+
+<h3 id="ejercicios-indice" data-k="practicar practica examen enunciados propuestos tcp repaso simulacro">Índice de ejercicios</h3>
+<div class="table-scroll">
+<table>
+<thead><tr><th scope="col">Ejercicio</th><th scope="col">Sale de</th><th scope="col">Patrones</th></tr></thead>
+<tbody>
+<tr><td><a href="#ejp-recepcion">1. Recepción con datos del socket</a></td><td><code>p04</code> (<code>A_</code>, <code>C_</code>) y <code>ResueltosT3/sockets</code></td><td>1 + 5</td></tr>
+<tr><td><a href="#ejp-taquillas">2. Taquillas con puertos de una pila</a></td><td><code>Tema3</code> (<code>Almacen</code>)</td><td>13 + 7 + 8</td></tr>
+<tr><td><a href="#ejp-biblio-1">3. Biblioteca, paso 1: recepción concurrente</a></td><td>MiGranServidor paso 1</td><td>6</td></tr>
+<tr><td><a href="#ejp-biblio-2">4. Biblioteca, paso 2: recepciones y catálogos</a></td><td>MiGranServidor paso 2</td><td>7 + 8 + 10 + 12</td></tr>
+<tr><td><a href="#ejp-biblio-3">5. Biblioteca, paso 3: diálogo de ida y vuelta</a></td><td>MiGranServidor paso 3</td><td>4 + 2 + 10</td></tr>
+<tr><td><a href="#ejp-biblio-4">6. Biblioteca, paso 4: préstamos validados</a></td><td>MiGranServidor paso 4</td><td>4 + 6 + 7 + 8 + 10 + 11 + 12</td></tr>
+<tr><td><a href="#ejp-pistas">7. Simulacro: reserva de pistas</a></td><td>MiGranServidor paso 4</td><td>Los del paso 4</td></tr>
+<tr><td><a href="#ejp-votacion">8. Simulacro: votación con recuento</a></td><td>MiGranServidor paso 4</td><td>Los del paso 4</td></tr>
+<tr><td><a href="#ejp-itv">9. Simulacro: cita de la ITV con reintento</a></td><td>MiGranServidor paso 4 + ampliación</td><td>Los del paso 4 + 9</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="ejp-recepcion" data-k="saludo n clientes getport getlocalport getinetaddress datos del socket extremos">1. Recepción con datos del socket</h3>
+<p>Un servidor en el puerto 2100 atiende a cuatro clientes, de uno en uno, y después termina. A cada cliente le envía <code>Hola, eres el cliente n</code> y muestra por consola la IP y el puerto remoto de ese cliente. El cliente muestra el saludo recibido y su propio puerto local.</p>
+<div class="ficha">
+<p class="ficha-t">Para resolverlo</p>
+<dl>
+<dt>Sale de</dt><dd><code>A_Servidor</code> / <code>A_Cliente</code> (saludo a N clientes) y <code>C_ServidorSocket</code> (datos de los extremos), en <code>p04</code>.</dd>
+<dt>Patrones</dt><dd>1 (mensaje único) y 5 (N clientes de uno en uno). Plantilla: <a href="#tcp-ejemplo-tres-clientes">Servidor y cliente TCP completos</a>.</dd>
+<dt>Repasa</dt><dd><a href="#tcp-datos-socket">Datos del socket</a>: <code>getInetAddress()</code>, <code>getPort()</code> y <code>getLocalPort()</code> en la <a href="#api-socket">API de Socket</a>.</dd>
+<dt>Comprueba</dt><dd>El puerto remoto que muestra el servidor coincide con el puerto local que muestra cada cliente, y cambia en cada conexión. Un quinto cliente falla con <code>Connection refused</code>.</dd>
+<dt>Cuidado</dt><dd><code>ResueltosT3/sockets</code> usa <code>while (true)</code>: aquí el bucle es un <code>for</code> de cuatro vueltas. Cierra cada <code>Socket</code> aceptado.</dd>
+</dl>
+</div>
+
+<h3 id="ejp-taquillas" data-k="taquillas pila stack almacen pop push synchronized puertos hilos clientes en hilos">2. Taquillas con puertos de una pila</h3>
+<p>Un único programa hace todo:</p>
+<ul>
+<li>Una clase <code>Almacen</code> guarda en una pila los puertos 3100, 3101, 3102 y 3103.</li>
+<li>El <code>main</code> lanza cuatro hilos <code>Taquilla</code>. Cada uno saca un puerto de la pila, abre su <code>ServerSocket</code> y responde a cada cliente <code>Te atiende la taquilla p</code>. Cuando pasan tres segundos sin clientes, devuelve su puerto a la pila y muestra cuántos clientes ha atendido.</li>
+<li>Medio segundo después, el <code>main</code> lanza doce hilos <code>Cliente</code>. Cada uno se conecta a una taquilla elegida al azar y muestra la respuesta.</li>
+</ul>
+<div class="ficha">
+<p class="ficha-t">Para resolverlo</p>
+<dl>
+<dt>Sale de</dt><dd><code>Tema3</code>: <code>Almacen</code>, <code>Servidor</code> en hilos y veinte clientes lanzados desde el mismo <code>main</code>.</dd>
+<dt>Patrones</dt><dd>13 (puertos desde una pila), 7 (varios servidores) y 8 (elegir al azar). Plantillas: <a href="#pila-puertos">Pila de puertos</a> y <a href="#patron-servidor-azar">Elegir servidor al azar</a>.</dd>
+<dt>Repasa</dt><dd>Métodos <code>static synchronized</code> para <code>pop</code> y <code>push</code>. <code>setSoTimeout(3000)</code> en el <code>ServerSocket</code> y la <code>SocketTimeoutException</code> que lanza <code>accept()</code> (<a href="#api-serversocket">API de ServerSocket</a>).</dd>
+<dt>Comprueba</dt><dd>Los cuatro totales suman 12. Al final la pila vuelve a tener los cuatro puertos: muéstrala al terminar el <code>main</code>, después de un <code>join()</code> de todos los hilos.</dd>
+<dt>Cuidado</dt><dd>Con cinco taquillas, la quinta llamada a <code>pop()</code> lanza <code>EmptyStackException</code>. En el original, los clientes leen la pila con <code>peek()</code> sin sincronizar, así que suelen acabar todos en el mismo puerto. Aquí cada cliente sortea el suyo.</dd>
+</dl>
+</div>
+
+<h3 id="ejp-biblio-1" data-k="biblioteca paso 1 recepcion hilo por cliente concurrente tostring">3. Biblioteca, paso 1: recepción concurrente</h3>
+<p>Empieza un proyecto con la misma forma que MiGranServidor. <code>ServidorRecepcion</code> escucha en el puerto 2500 y, por cada cliente, lanza un hilo <code>RecepcionHilo</code>. El hilo muestra el <code>toString()</code> del socket, espera dos segundos y cierra la conexión. El <code>Cliente</code> solo se conecta y muestra <code>Conectado</code>.</p>
+<div class="ficha">
+<p class="ficha-t">Para resolverlo</p>
+<dl>
+<dt>Sale de</dt><dd>MiGranServidor paso 1 (<code>ServidorIntermedio</code> + <code>ServerIntermedioHilo</code>).</dd>
+<dt>Patrones</dt><dd>6 (un hilo por cliente). Plantilla: <a href="#servidor-concurrente">Servidor concurrente</a>.</dd>
+<dt>Repasa</dt><dd><code>accept()</code> en el hilo principal y <code>new RecepcionHilo(socket).start()</code>. El socket se cierra dentro del hilo, no en el <code>main</code>.</dd>
+<dt>Comprueba</dt><dd>Lanza tres clientes seguidos. El servidor muestra los tres sockets casi a la vez, no uno cada dos segundos.</dd>
+<dt>Cuidado</dt><dd>Si <code>RecepcionHilo</code> hereda de <code>Thread</code>, basta con <code>start()</code>; el original lo envuelve además en <code>new Thread(...)</code>. Abre el <code>ServerSocket</code> en un <code>try</code> que englobe el bucle, para no llamar a <code>accept()</code> sobre <code>null</code>.</dd>
+</dl>
+</div>
+
+<h3 id="ejp-biblio-2" data-k="biblioteca paso 2 recepciones catalogos rango puertos azar registro compartido reentrantlock arraylist">4. Biblioteca, paso 2: recepciones y catálogos</h3>
+<p>Amplía el paso 1:</p>
+<ul>
+<li>Un programa <code>ServidorRecepcion</code> abre cuatro recepciones en los puertos 5000–5003, cada una en su hilo.</li>
+<li>Un programa <code>ServidorCatalogo</code> abre cuatro catálogos en 6000–6003.</li>
+<li>El cliente elige una recepción al azar. Su hilo elige un catálogo al azar y se conecta a él.</li>
+<li>El catálogo guarda el <code>toString()</code> del socket en una lista compartida (<code>Registro</code>) y muestra la lista completa.</li>
+</ul>
+<div class="ficha">
+<p class="ficha-t">Para resolverlo</p>
+<dl>
+<dt>Sale de</dt><dd>MiGranServidor paso 2 (<code>BaseDatos</code> con <code>ArrayList</code> y <code>ReentrantLock</code>).</dd>
+<dt>Patrones</dt><dd>7 (rango de puertos), 8 (elegir al azar), 10 (servidor que es cliente de otro) y 12 (registro compartido). Plantillas: <a href="#patron-rango-puertos">Rango de puertos</a> y <a href="#registro-compartido">Registro compartido</a>.</dd>
+<dt>Repasa</dt><dd><code>5000 + (int) (Math.random() * 4)</code>. <code>lock()</code> y <code>unlock()</code> en un <code>finally</code>, tanto al añadir como al recorrer la lista.</dd>
+<dt>Comprueba</dt><dd>Orden de arranque: catálogos, recepciones y clientes. Lanza seis clientes: la lista crece hasta seis entradas aunque las hayan guardado catálogos distintos, porque los cuatro hilos comparten la misma clase <code>static</code>.</dd>
+<dt>Cuidado</dt><dd>El aula usa <code>Math.random() * 4 + 1</code>, que nunca elige el primer puerto (<a href="#patron-servidor-azar">ver la nota</a>). Si recorres la lista sin el bloqueo mientras otro hilo añade, puede saltar <code>ConcurrentModificationException</code>.</dd>
+</dl>
+</div>
+
+<h3 id="ejp-biblio-3" data-k="biblioteca paso 3 dialogo numero de socio reenviar respuesta vuelta">5. Biblioteca, paso 3: diálogo de ida y vuelta</h3>
+<p>Añade el primer diálogo, completo en los dos sentidos:</p>
+<ol>
+<li>La recepción envía <code>INDICA TU NÚMERO DE SOCIO</code>.</li>
+<li>El cliente lo lee por teclado y lo envía.</li>
+<li>La recepción lo reenvía al catálogo elegido.</li>
+<li>El catálogo lo guarda en el registro y responde <code>Socio s anotado en el catálogo p</code>.</li>
+<li>La recepción devuelve esa respuesta al cliente, que la muestra.</li>
+</ol>
+<div class="ficha">
+<p class="ficha-t">Para resolverlo</p>
+<dl>
+<dt>Sale de</dt><dd>MiGranServidor paso 3. El original se queda a medias: el cliente envía, pero la respuesta nunca vuelve.</dd>
+<dt>Patrones</dt><dd>4 (diálogo por turnos), 2 (petición-respuesta) y 10. Plantillas: <a href="#tcp-dialogo">Diálogo por turnos</a> y <a href="#ej-cadena">8. Cadena</a>.</dd>
+<dt>Repasa</dt><dd>Escribe dos tablas de turnos, cliente ↔ recepción y recepción ↔ catálogo, con un <code>writeUTF</code> frente a cada <code>readUTF</code>.</dd>
+<dt>Comprueba</dt><dd>Ejecuta el cliente varias veces: el número de catálogo de la respuesta cambia entre ejecuciones (6000–6003) y nunca se queda colgado.</dd>
+<dt>Cuidado</dt><dd>En el paso 3 del aula no se cierra ningún socket, y el intermedio abre la conexión con el servidor de datos y la abandona sin enviar nada. Abre los dos sockets con try-with-resources.</dd>
+</dl>
+</div>
+
+<h3 id="ejp-biblio-4" data-k="biblioteca paso 4 prestamo isbn socio validar regex hashmap limite duplicado">6. Biblioteca, paso 4: préstamos validados</h3>
+<p>La versión completa:</p>
+<ul>
+<li>La recepción pide <code>NÚMERO DE SOCIO E ISBN</code>. El cliente envía los dos con <code>writeUTF</code>.</li>
+<li>La recepción valida el socio (<code>S</code> y cinco cifras) y el ISBN (13 cifras). Si alguno falla, responde <code>FORMATO INCORRECTO</code> sin llamar al catálogo.</li>
+<li>Si son válidos, los reenvía a un catálogo al azar. Este guarda un <code>Prestamo</code> en un <code>HashMap</code> cuya clave es el ISBN, con estas reglas:
+<ul>
+<li>Un libro no puede prestarse dos veces.</li>
+<li>Caben como mucho seis préstamos.</li>
+</ul></li>
+<li>El catálogo responde <code>PRESTADO</code>, <code>NO DISPONIBLE</code> o <code>LLENO</code>, y la respuesta vuelve al cliente.</li>
+</ul>
+<div class="ficha">
+<p class="ficha-t">Para resolverlo</p>
+<dl>
+<dt>Sale de</dt><dd>MiGranServidor paso 4 (<code>Corredor</code>, <code>BaseDatos</code> con <code>HashMap</code>, <code>esFormatoDni</code>, <code>esFormatoCorreo</code>).</dd>
+<dt>Patrones</dt><dd>4, 6, 7, 8, 10, 11 y 12. El desglose por programa es el de <a href="#patrones-ejemplo-migran">Ejemplo: MiGranServidor, paso 4</a>.</dd>
+<dt>Repasa</dt><dd><a href="#validar-datos">Validar datos</a>: <code>Pattern.matches("S\\d{5}", socio)</code> y <code>"\\d{13}"</code>. En el registro: <code>containsKey</code>, <code>size()</code> y <code>put</code>, los tres dentro del mismo bloqueo.</dd>
+<dt>Comprueba</dt><dd>Prueba estos casos:
+<ul>
+<li><code>S12345</code> + <code>9788437604947</code> da <code>PRESTADO</code>, y el mismo ISBN otra vez, <code>NO DISPONIBLE</code>.</li>
+<li><code>S123</code> da <code>FORMATO INCORRECTO</code>, y el catálogo no muestra nada.</li>
+<li>Con seis ISBN distintos ya prestados, el séptimo da <code>LLENO</code>.</li>
+</ul></dd>
+<dt>Cuidado</dt><dd>
+<ul>
+<li>El aula valida con <code>matcher.find()</code>, que acepta <code>x12345678Zabc</code> como DNI porque busca un trozo. Usa <code>matches</code>.</li>
+<li>El límite del aula es <code>size() &lt;= 10</code>, que deja entrar once. Para seis, compara con <code>&lt; 6</code>.</li>
+<li>Pon el <code>unlock()</code> en un <code>finally</code>.</li>
+</ul></dd>
+</dl>
+</div>
+
+<h3 id="ejp-pistas" data-k="simulacro reserva pistas fecha hora ocupada completo regex hashmap">7. Simulacro: reserva de pistas</h3>
+<p>Misma arquitectura que el paso 4, sin pasos intermedios:</p>
+<ul>
+<li>Tres recepciones (7000–7002) y tres servidores de reservas (8000–8002), todos concurrentes y elegidos al azar.</li>
+<li>El cliente envía una fecha (<code>dd/mm/aaaa</code>) y una hora en punto entre las <code>09:00</code> y las <code>21:00</code>.</li>
+<li>La recepción valida los dos formatos.</li>
+<li>El servidor de reservas guarda la reserva con la clave <code>fecha + " " + hora</code>, como mucho diez, y responde <code>RESERVADA</code>, <code>OCUPADA</code> o <code>COMPLETO</code>.</li>
+</ul>
+<div class="ficha">
+<p class="ficha-t">Para resolverlo</p>
+<dl>
+<dt>Sale de</dt><dd>MiGranServidor paso 4: cambian los datos, las expresiones regulares y la clave del <code>HashMap</code>.</dd>
+<dt>Patrones</dt><dd>Los mismos que el ejercicio 6. Primero resuélvelo en papel con <a href="#patrones-descomponer">las siete preguntas</a>.</dd>
+<dt>Repasa</dt><dd>Fecha: <code>\\d{2}/\\d{2}/\\d{4}</code>. Hora: <code>(09|1\\d|2[01]):00</code>, que acepta de 09 a 21 en punto.</dd>
+<dt>Comprueba</dt><dd>Prueba estos casos:
+<ul>
+<li><code>15/03/2027</code> y <code>10:00</code> dos veces: <code>RESERVADA</code> y luego <code>OCUPADA</code>, aunque cada vez atienda un servidor distinto.</li>
+<li><code>22:00</code> u <code>8:00</code> no pasan de la recepción.</li>
+<li>Tras diez reservas válidas, la siguiente da <code>COMPLETO</code>.</li>
+</ul></dd>
+<dt>Cuidado</dt><dd>La expresión solo comprueba el formato: <code>31/02/2027</code> pasa. Si quieres rechazarla, conviértela con <code>LocalDate.parse</code> (ampliación, no lo pide el enunciado). La respuesta <code>OCUPADA</code> solo funciona si los tres servidores comparten el registro; si lo lanzas en programas separados, cada uno tendría el suyo.</dd>
+</dl>
+</div>
+
+<h3 id="ejp-votacion" data-k="simulacro votacion voto dni opcion recuento ya ha votado">8. Simulacro: votación con recuento</h3>
+<p>Misma arquitectura: tres recepciones (7100–7102) y tres servidores de recuento (8100–8102).</p>
+<ul>
+<li>El cliente envía su DNI y una opción, <code>A</code>, <code>B</code> o <code>C</code>.</li>
+<li>La recepción valida el DNI (8 cifras y una letra mayúscula) y la opción.</li>
+<li>El servidor de recuento admite un solo voto por DNI y responde con el recuento actual, por ejemplo <code>A=3 B=1 C=0</code>, o con <code>YA HA VOTADO</code>.</li>
+</ul>
+<div class="ficha">
+<p class="ficha-t">Para resolverlo</p>
+<dl>
+<dt>Sale de</dt><dd>MiGranServidor paso 4: el <code>HashMap</code> DNI → opción sustituye al de corredores. La novedad es que la respuesta se calcula a partir del registro.</dd>
+<dt>Patrones</dt><dd>Los del paso 4. Plantilla del registro: <a href="#registro-compartido">Registro compartido</a>.</dd>
+<dt>Repasa</dt><dd><code>Pattern.matches("\\d{8}[A-Z]", dni)</code> y <code>"[ABC]"</code>. Recorrer <code>values()</code> del mapa para contar cada opción.</dd>
+<dt>Comprueba</dt><dd>Prueba estos casos:
+<ul>
+<li>Cinco votos de DNI distintos: el recuento suma 5.</li>
+<li>Repetir un DNI con otra opción da <code>YA HA VOTADO</code>, y el recuento no cambia.</li>
+<li>Una opción <code>D</code> no llega al servidor.</li>
+</ul></dd>
+<dt>Cuidado</dt><dd>Comprobar, guardar y contar van en el mismo bloqueo. Si cuentas fuera, otro hilo puede votar entre medias y el recuento que devuelves no coincide con lo guardado.</dd>
+</dl>
+</div>
+
+<h3 id="ejp-itv" data-k="simulacro itv cita matricula correo reintento probar otro servidor caido sin hueco por servidor">9. Simulacro: cita de la ITV con reintento</h3>
+<p>Tres recepciones (7200–7202) y tres estaciones (8200–8202).</p>
+<ul>
+<li>El cliente envía la matrícula (4 cifras y 3 consonantes) y un correo.</li>
+<li>La recepción valida los dos y elige una estación al azar. Si esa estación no está en marcha o responde <code>SIN HUECO</code>, prueba las otras por orden.</li>
+<li>Cada estación tiene su propio límite de tres citas.</li>
+<li>El cliente recibe <code>CITA EN ESTACIÓN p</code> o, si no queda hueco en ninguna, <code>COMPLETO</code>.</li>
+</ul>
+<div class="ficha">
+<p class="ficha-t">Para resolverlo</p>
+<dl>
+<dt>Sale de</dt><dd>MiGranServidor paso 4, con dos ampliaciones: un límite por servidor en lugar de un registro global, y el reintento.</dd>
+<dt>Patrones</dt><dd>Los del paso 4 y 9 (recorrer el rango). Plantillas: <a href="#patron-servidor-azar">Elegir servidor al azar</a> (con su bucle de reintento) y <a href="#patron-enviar-a-todos">Enviar a todos</a>.</dd>
+<dt>Repasa</dt><dd>Matrícula: <code>\\d{4}[BCDFGHJKLMNPRSTVWXYZ]{3}</code>. Correo: <code>[A-Za-z0-9.]+@[A-Za-z0-9]+\\.[a-z]{2,}</code>. Para el límite por estación, crea un objeto registro por puerto y pásalo a los hilos de ese puerto, en lugar de una clase <code>static</code>.</dd>
+<dt>Comprueba</dt><dd>Prueba estos casos:
+<ul>
+<li>Nueve citas válidas se reparten tres por estación, y la décima da <code>COMPLETO</code>.</li>
+<li>Para una estación antes de empezar: caben seis y la séptima da <code>COMPLETO</code>.</li>
+<li><code>1234ABC</code> no pasa: la A es vocal.</li>
+</ul></dd>
+<dt>Cuidado</dt><dd>El orden de prueba es <code>(primero + i) % 3</code>. Si empiezas siempre por la primera estación, se llena antes que las demás. Distingue los dos fallos: <code>ConnectException</code> (estación caída) y la respuesta <code>SIN HUECO</code> (estación llena); en los dos casos se prueba la siguiente.</dd>
+</dl>
+</div>
 </section>
 <!-- FIN DE LOS BLOQUES -->
 </article>
@@ -2792,6 +3365,8 @@ hilo thread
 puerto port
 flujo stream
 datagrama paquete
+azar aleatorio random
+ejercicio practica
 `;
 // Palabras vacías: no aportan tema. «no» y «sin» NO lo son: cambian el sentido («no se guarda»,
 // «sin seleccionar») y se usan para puntuar la proximidad, aunque no cuentan como tema.
