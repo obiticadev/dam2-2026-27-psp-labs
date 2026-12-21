@@ -1,0 +1,61 @@
+---
+import '../../styles/escenario.css';
+import Panel from '../../components/Panel.astro';
+import Marco from '../../layouts/Marco.astro';
+import { CURSO } from '../../lib/curso.ts';
+import { encuadre } from '../../motor/geometria.ts';
+import { dibujarEscena } from '../../motor/piezas.ts';
+
+export function getStaticPaths() {
+  return CURSO.filter((e) => e.leccion).map((e) => ({ params: { slug: e.slug }, props: { e } }));
+}
+type Ejercicio = (typeof CURSO)[number];
+const { e } = Astro.props as { e: Ejercicio };
+const l = e.leccion!;
+const v = encuadre(l.pasos[0]!.piezas);
+const NOMBRES = { conexion: 'conexión', peticion: 'petición', respuesta: 'respuesta', error: 'error' } as const;
+const tipos = (Object.keys(NOMBRES) as (keyof typeof NOMBRES)[]).filter((t) => l.pasos.some((p) => p.mensajes.some((m) => m.tipo === t)));
+---
+<Marco titulo={`${l.titulo} · Máster de Navidad PSP`} descripcion={l.resumen} actual={l.slug}>
+  <main id="contenido" class="leccion" data-leccion={l.slug}>
+    <div class="centro hoja">
+      <div class="cabecera">
+        <p class="migas">Día {l.dia} / Ejercicio {l.numero} de 9</p>
+        <h1>{l.titulo}</h1>
+        <p class="chapas"><span class="chapa azul">TCP</span><span class="chapa violeta">{l.pasos.length} pasos</span><button class="boton boton--chico" id="ver-enunciado" type="button">Enunciado</button></p>
+        <p class="resumen">{l.resumen}</p>
+      </div>
+      <div class="escenario">
+        <div class="indicadores" id="indicadores"></div>
+        <div class="controles">
+          <button class="boton" id="repetir" type="button" aria-label="Repetir paso"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 4v6h6M4.500 10A8 8 0 1 1 4 13.500" /></svg><span>Repetir paso</span></button>
+          <button class="boton" id="pausa" type="button" aria-label="Pausa" aria-pressed="false"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path class="i-pausa" d="M8 5v14M16 5v14" /><path class="i-sigue" d="M7 4l12 8-12 8z" /></svg><span>Pausa</span></button>
+        </div>
+        <svg class="escena" role="img" aria-label={l.pasos[0]!.descripcion} viewBox={`${v.x} ${v.y} ${v.w} ${v.h}`} set:html={dibujarEscena(l.pasos[0]!)} />
+        <ul class="leyenda">{tipos.map((t) => <li class={`l-${t}`}>{NOMBRES[t]}</li>)}</ul>
+      </div>
+      <nav class="pasos" aria-label="Pasos de la lección">
+        <p>En esta lección <span id="paso-n">Paso 1 de {l.pasos.length}</span></p>
+        <ol>{l.pasos.map((p, i) => <li><a href={`#paso-${i + 1}`} data-ir={i} aria-current={i === 0 ? 'step' : undefined}><b>{i + 1}</b><span>{p.corto}</span></a></li>)}</ol>
+      </nav>
+    </div>
+    <div class="lateral">
+      <Panel pasos={l.pasos} />
+      <fieldset class="comprueba hoja">
+        <legend>Comprueba con tu Java</legend>
+        {e.comprueba.map((c, i) => <label><input type="checkbox" value={e.claves[i]} /><span set:html={c} /></label>)}
+      </fieldset>
+    </div>
+    <dialog id="enunciado" aria-labelledby="enunciado-t">
+      <form method="dialog"><h2 id="enunciado-t">{l.titulo}</h2><button class="boton" aria-label="Cerrar">✕</button></form>
+      <div set:html={e.enunciado} />
+      <details><summary>Dónde suele fallar</summary><div set:html={e.cuidado} /></details>
+      <p><a href={`/chuleta.html#${e.ancla}`} target="_blank" rel="noopener">Verlo en la chuleta ↗</a></p>
+    </dialog>
+    <noscript><section class="hoja sin-js"><h2>Enunciado</h2><div set:html={e.enunciado} /></section></noscript>
+    <script type="application/json" id="datos-pasos" set:html={JSON.stringify(l.pasos).replaceAll('<', '\\u003c')} />
+  </main>
+</Marco>
+<script>
+  import '../../scripts/leccion.ts';
+</script>

@@ -1,0 +1,26 @@
+---
+import { CURSO, DIAS } from '../lib/curso.ts';
+const { actual } = Astro.props as { actual?: string };
+const COLORES = ['#8fbf8a', '#7fb0d8', '#e6b566', '#a69bdc', '#dd8d74', '#c48fc0', '#6fbdb0'];
+---
+<aside class="semana hoja" aria-label="Los siete días">
+  <p class="semana-t">La semana <small>9 ejercicios</small></p>
+  <div class="dias">
+    {DIAS.map(({ dia, entradas }) => (
+      <details open={entradas.some((e) => e.slug === actual) || (!actual && dia === 1)} style={`--dia:${COLORES[dia - 1]}`}>
+        <summary>
+          <svg viewBox="0 0 24 20" width="20" height="17" aria-hidden="true"><path d="M2 3.500a2 2 0 0 1 2-2h5l2.500 3H20a2 2 0 0 1 2 2V16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" /></svg>
+          <span>Día {dia}</span><small data-cuenta={entradas.map((e) => e.slug).join(' ')}>0/{entradas.length}</small>
+        </summary>
+        <ul>
+          {entradas.map((e) => (
+            <li>{e.leccion
+              ? <a href={`/ejercicios/${e.slug}/`} data-slug={e.slug} aria-current={e.slug === actual ? 'page' : undefined}><span>{e.numero}. {e.corto}</span><span class="estado"></span></a>
+              : <span class="pendiente">{e.numero}. {e.corto}<small>en preparación</small></span>}</li>
+          ))}
+        </ul>
+      </details>
+    ))}
+  </div>
+  <p class="progreso">Progreso <strong data-cuenta={CURSO.map((e) => e.slug).join(' ')}>0/9</strong></p>
+</aside>

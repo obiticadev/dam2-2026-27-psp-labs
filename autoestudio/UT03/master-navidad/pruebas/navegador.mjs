@@ -1,6 +1,7 @@
 // Recorre el sitio compilado con Chromium. Uso: npm run build && npm run test:navegador [carpeta de capturas]
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { readdirSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 
 const PUERTO = 4329;
@@ -31,75 +32,161 @@ const foto = (p, nombre) => capturas && p.screenshot({ path: `${capturas}/${nomb
 const piezas = (p) => p.evaluate(() => [...document.querySelectorAll('.capa-piezas > g')].map((g) => [g.dataset.pieza, g.getAttribute('style')]));
 const puntos = (p) => p.evaluate(() => [...document.querySelectorAll('.punto')].map((g) => g.getAttribute('transform')));
 
+const texto = (p, s) => p.locator(s).textContent();
+const ids = async (p) => (await piezas(p)).map(([id]) => id).toSorted();
+const hash = (p) => new URL(p.url()).hash;
+const lecciones = readdirSync('dist/ejercicios');
+
 const pruebas = {
   async 'cambios rápidos dejan solo el último paso'() {
-    await pagina('/laboratorio/', {}, async (p) => {
-      await p.evaluate(() => { for (let i = 0; i < 10; i++) escenario.ir(pasos[i % 3], true); });
+    await pagina('/ejercicios/recepcion/#paso-6', {}, async (p) => {
+      const esperadas = await ids(p);
+      await p.evaluate(() => { for (const n of [1, 9, 2, 8, 3, 7, 4, 1, 9, 6]) document.querySelector(`[data-ir="${n - 1}"]`).click(); });
       await espera(700);
-      const ids = (await piezas(p)).map(([id]) => id).toSorted();
-      assert.deepEqual(ids, await p.evaluate(() => pasos[0].piezas.map((x) => x.id).toSorted()));
+      assert.deepEqual(await ids(p), esperadas);
     });
   },
   async 'saltar equivale a avanzar'() {
-    await pagina('/laboratorio/', {}, async (p) => {
-      await p.evaluate(() => escenario.ir(pasos[2], false));
+    await pagina('/ejercicios/recepcion/#paso-8', {}, async (p) => {
       const salto = await piezas(p);
-      await p.evaluate(() => { escenario.ir(pasos[0], false); escenario.ir(pasos[1], true); escenario.ir(pasos[2], true); });
+      await p.goto(`${BASE}/ejercicios/recepcion/?avanzando`);
+      for (let i = 0; i < 7; i++) await p.keyboard.press('ArrowRight');
       await espera(700);
+      assert.equal(hash(p), '#paso-8');
       assert.deepEqual(await piezas(p), salto);
     });
   },
   async 'la pausa detiene los mensajes'() {
-    await pagina('/laboratorio/', {}, async (p) => {
+    await pagina('/ejercicios/recepcion/#paso-6', {}, async (p) => {
       await espera(600);
       const antes = await puntos(p);
       await espera(200);
       assert.notDeepEqual(await puntos(p), antes);
-      await p.evaluate(() => escenario.pausar(true));
+      await p.keyboard.press(' ');
       const quieto = await puntos(p);
       await espera(300);
       assert.deepEqual(await puntos(p), quieto);
+      await p.keyboard.press('r');
+      await espera(700);
+      assert.notDeepEqual(await puntos(p), quieto);
     });
   },
   async 'una pestaña oculta no provoca un salto'() {
     const contexto = await navegador.newContext();
     const p = await contexto.newPage();
     await p.clock.install();
-    await p.goto(`${BASE}/laboratorio/`);
+    await p.goto(`${BASE}/ejercicios/recepcion/#paso-6`);
     await p.clock.pauseAt(Date.now() + 5000);
-    await p.evaluate(() => escenario.repetir());
-    await p.clock.runFor(500);
+    await p.evaluate(() => document.querySelector('#repetir').click());
+    await p.clock.runFor(700);
     const x = async () => Number((await puntos(p))[0].match(/\(([-\d.]+)/)[1]);
     const antes = await x();
     await p.clock.fastForward(60_000);
     const largo = await p.evaluate(() => document.querySelector('[data-enlace]').getTotalLength());
     const avance = Math.abs((await x()) - antes);
     // 0,05 s de reloj por fotograma; se admiten dos fotogramas
-    assert.ok(avance <= (largo * 0.1) / 1.1 + 1, `avanzó ${avance} de ${largo}`);
+    assert.ok(avance > 0 && avance <= (largo * 0.1) / 1.1 + 1, `avanzó ${avance} de ${largo}`);
     await contexto.close();
   },
   async 'el movimiento reducido deja la escena quieta'() {
-    await pagina('/laboratorio/', { reducedMotion: 'reduce' }, async (p) => {
-      await p.evaluate(() => escenario.ir(pasos[2], true));
-      const foto1 = await p.evaluate(() => document.querySelector('svg').outerHTML);
-      await foto(p, 'reducido');
+    await pagina('/ejercicios/recepcion/#paso-8', { reducedMotion: 'reduce' }, async (p) => {
+      const escena = () => p.evaluate(() => document.querySelector('.escena').outerHTML);
+      const antes = await escena();
       await espera(500);
-      assert.equal(await p.evaluate(() => document.querySelector('svg').outerHTML), foto1);
-      assert.match(foto1, /1 × rehusada/);
+      assert.equal(await escena(), antes);
+      assert.match(antes, /1 × new Socket/);
     });
   },
-  async 'capturas'() {
-    if (!capturas) return;
-    await Promise.all(['claro', 'oscuro'].map((tema) => pagina('/laboratorio/', {}, async (p) => {
-      await p.evaluate((t) => { document.documentElement.dataset.tema = t; }, tema);
-      for (const i of [0, 1, 2]) {
-        await p.evaluate((n) => escenario.ir(pasos[n], true), i);
-        await espera(900);
-        await foto(p, `lab-${tema}-${i}`);
-      }
-    })));
+  async 'un paso inválido en la dirección abre el primero'() {
+    for (const h of ['#paso-99', '#paso-0', '#cualquier-cosa'])
+      await pagina(`/ejercicios/recepcion/${h}`, {}, async (p) => assert.equal(hash(p), '#paso-1'));
+  },
+  async 'las teclas respetan el control con foco y el diálogo'() {
+    await pagina('/ejercicios/recepcion/', {}, async (p) => {
+      const casilla = p.locator('.comprueba input').first();
+      await casilla.focus();
+      await p.keyboard.press(' ');
+      await p.keyboard.press('ArrowRight');
+      assert.ok(await casilla.isChecked());
+      assert.equal(await p.getAttribute('#pausa', 'aria-pressed'), 'false');
+      assert.equal(hash(p), '#paso-1');
+      await p.click('#ver-enunciado');
+      await p.keyboard.press('ArrowRight');
+      assert.equal(hash(p), '#paso-1');
+      assert.match(await texto(p, '#enunciado'), /puerto 2100/);
+      await p.keyboard.press('Escape');
+      await p.locator('#siguiente').focus();
+      await p.keyboard.press('ArrowRight');
+      assert.equal(hash(p), '#paso-2');
+    });
+  },
+  async 'marcas y tema sobreviven a recargar'() {
+    await pagina('/ejercicios/recepcion/', { colorScheme: 'light' }, async (p) => {
+      for (const c of await p.locator('.comprueba input').all()) await c.check();
+      assert.match(await texto(p, '.progreso strong'), /^1\//);
+      await p.click('#tema');
+      await p.reload();
+      assert.ok(await p.locator('.comprueba input').first().isChecked());
+      assert.match(await texto(p, '.progreso strong'), /^1\//);
+      assert.equal(await p.evaluate(() => document.documentElement.dataset.tema), 'oscuro');
+    });
+  },
+  async 'funciona con el almacenamiento bloqueado o corrupto'() {
+    for (const guion of [
+      () => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('bloqueado'); } }),
+      () => { localStorage.setItem('navidad-psp:progreso', '{'); localStorage.setItem('navidad-psp:tema', '?'); },
+    ]) {
+      const contexto = await navegador.newContext();
+      const p = await contexto.newPage();
+      const errores = [];
+      p.on('pageerror', (e) => errores.push(e.message));
+      await p.addInitScript(guion);
+      await p.goto(`${BASE}/ejercicios/recepcion/`);
+      await p.click('#siguiente');
+      await p.locator('.comprueba input').first().check();
+      await p.click('#tema');
+      assert.equal(hash(p), '#paso-2');
+      assert.deepEqual(errores, []);
+      await contexto.close();
+    }
+  },
+  async 'sin JavaScript se lee todo'() {
+    await pagina('/ejercicios/recepcion/', { javaScriptEnabled: false }, async (p) => {
+      for (const a of await p.locator('[data-paso]').all()) assert.ok(await a.isVisible());
+      assert.ok(await p.locator('.sin-js').isVisible());
+    });
   },
 };
+
+/** Etiquetas fijas que se pisan o se salen, y desbordes de la página. */
+const revisar = () => {
+  const fallos = [];
+  if (document.documentElement.scrollWidth > innerWidth) fallos.push('desplazamiento horizontal');
+  const marco = document.querySelector('.escena').getBoundingClientRect();
+  const cajas = [...document.querySelectorAll('.capa-piezas .etiqueta')].map((e) => [e.textContent, e.getBoundingClientRect()]);
+  const pisa = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
+  cajas.forEach(([t, a], i) => {
+    if (a.left < marco.left || a.right > marco.right || a.top < marco.top || a.bottom > marco.bottom) fallos.push(`«${t}» se sale`);
+    for (const [u, b] of cajas.slice(i + 1)) if (pisa(a, b)) fallos.push(`«${t}» pisa «${u}»`);
+    for (const c of document.querySelectorAll('.indicador, .controles, .leyenda')) if (pisa(a, c.getBoundingClientRect())) fallos.push(`«${t}» bajo los controles`);
+  });
+  return fallos;
+};
+for (const slug of lecciones)
+  for (const [nombre, viewport] of Object.entries({ escritorio: { width: 1440, height: 900 }, movil: { width: 390, height: 844 } }))
+    pruebas[`${slug}: todos los pasos en ${nombre}`] = () => pagina(`/ejercicios/${slug}/`, { viewport }, async (p) => {
+      const total = await p.locator('[data-paso]').count();
+      const fallos = [];
+      for (let n = 1; n <= total; n++) {
+        assert.equal(hash(p), `#paso-${n}`);
+        await espera(1000);
+        fallos.push(...(await p.evaluate(revisar)).map((f) => `paso ${n}: ${f}`));
+        await foto(p, `${slug}-${nombre}-${n}`);
+        if (n < total) await p.click('#siguiente');
+      }
+      assert.ok(await p.locator('#siguiente').isDisabled());
+      assert.deepEqual(fallos, []);
+    });
 
 const fallos = (await Promise.all(Object.entries(pruebas).map(async ([nombre, prueba]) => {
   try { await prueba(); console.log('✔', nombre); return 0; }

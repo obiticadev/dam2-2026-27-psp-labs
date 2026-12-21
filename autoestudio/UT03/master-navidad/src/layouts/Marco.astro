@@ -1,0 +1,49 @@
+---
+import '@fontsource-variable/jetbrains-mono/wght.css';
+import '../styles/marco.css';
+import Semana from '../components/Semana.astro';
+import { CURSO } from '../lib/curso.ts';
+
+interface Props { titulo: string; descripcion: string; actual?: string }
+const { titulo, descripcion, actual } = Astro.props;
+const claves = Object.fromEntries(CURSO.map((e) => [e.slug, e.claves]));
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      (() => {
+        let tema;
+        try { tema = localStorage.getItem('navidad-psp:tema'); } catch {}
+        const raiz = document.documentElement;
+        raiz.classList.add('js');
+        raiz.dataset.tema = tema === 'claro' || tema === 'oscuro' ? tema : matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro';
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <header class="barra">
+      <a class="marca" href="/"><img src="/favicon.svg" alt="" width="28" height="28" /><span>Máster de Navidad <mark>PSP</mark></span></a>
+      <nav aria-label="Herramientas">
+        <a class="boton" href="/chuleta.html" target="_blank" rel="noopener">Chuleta</a>
+        <button class="boton" id="tema" type="button" aria-label="Cambiar entre tema claro y oscuro"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.500 10.500z" /></svg></button>
+      </nav>
+    </header>
+    <div class="cuerpo-web">
+      <Semana actual={actual} />
+      <slot />
+    </div>
+    <footer>Simulación: Java real puede dar otros puertos y otro orden.</footer>
+    <script type="application/json" id="claves" set:html={JSON.stringify(claves).replaceAll('<', '\\u003c')} />
+    <script>
+      import '../scripts/marco.ts';
+    </script>
+  </body>
+</html>

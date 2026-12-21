@@ -1,0 +1,36 @@
+---
+import type { Paso } from '../ejercicios/tipos.ts';
+const { pasos } = Astro.props as { pasos: Paso[] };
+const total = pasos.length;
+const CLASE = { Problema: 'rojo', Técnica: 'azul', Cuidado: 'ambar', Resumen: 'verde' };
+---
+<section class="panel hoja" aria-label="Explicación del paso">
+  <div class="panel-textos" aria-live="polite">
+    {pasos.map((p, i) => (
+      <article data-paso={i} class:list={{ actual: i === 0 }}>
+        <p class="panel-n">Paso {i + 1} / {total}<span class={`chapa ${CLASE[p.etiqueta]}`}>{p.etiqueta}</span></p>
+        <h2>{p.titulo}</h2>
+        {p.texto.map((t) => <p set:html={t} />)}
+        {p.idea && <div class="nota-idea"><strong>Idea clave</strong><p set:html={p.idea} /></div>}
+        {p.aviso && <div class="nota-aviso"><strong>Cuidado</strong><p set:html={p.aviso} /></div>}
+        {p.pista && (
+          <details class="pista">
+            <summary>Pista</summary>
+            <p set:html={p.pista.texto} />
+            <a href={`/chuleta.html#${p.pista.plantilla}`} target="_blank" rel="noopener">Plantilla: {p.pista.nombre} ↗</a>
+          </details>
+        )}
+        {p.cambios && (
+          <h3>Qué cambió</h3>
+          <ul class="cambios">{p.cambios.map((c) => <li><b class={c.signo === '+' ? 'mas' : c.signo === '-' ? 'menos' : 'igual'}>{c.signo}</b><span set:html={c.texto} /></li>)}</ul>
+        )}
+        <p class="solo-lectura">Escena: {p.descripcion}</p>
+      </article>
+    ))}
+  </div>
+  <div class="mandos">
+    <button class="boton" id="atras" type="button" disabled>← Atrás</button>
+    <button class="boton boton--principal" id="siguiente" type="button"><span>Siguiente</span> →</button>
+  </div>
+  <p class="teclas-ayuda"><kbd>←</kbd> <kbd>→</kbd> paso · <kbd>R</kbd> repetir · <kbd>Espacio</kbd> pausa</p>
+</section>
