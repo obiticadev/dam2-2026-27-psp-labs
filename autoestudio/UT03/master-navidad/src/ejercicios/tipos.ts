@@ -6,6 +6,8 @@ export interface Pieza {
   tipo: 'cliente' | 'servidor' | 'hilo' | 'registro' | 'pila' | 'panel';
   en: Punto;
   titulo: string;
+  /** Distingue dos familias de servidores en la misma escena. */
+  tono?: 'azul' | 'naranja';
   puerto?: number;
   etiqueta?: string;
   estado?: 'normal' | 'activo' | 'espera' | 'error' | 'apagado';
