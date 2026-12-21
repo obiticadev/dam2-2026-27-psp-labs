@@ -60,14 +60,21 @@ export function encuadre(ps: Pieza[]) {
   return { x: (x0 + x1 - w) / 2, y: (y0 + y1 - h) / 2, w, h };
 }
 
+/** Distancia al centro a la que el enlace queda a la vista. Por detrás (lado negativo), la altura de la pieza lo tapa antes. */
+function margen(p: Pieza, lado: number): number {
+  const { radio, alto } = TAMANO[p.tipo];
+  const altura = alto + (p.tipo === 'pila' ? (p.lineas?.length ?? 0) * ALTO_FICHA : 0);
+  return (lado > 0 ? radio : Math.min(2 * radio, radio + altura / CELDA)) + 0.14;
+}
+
 /** Camino por el suelo: primero el eje x y después el eje y, recortado en el borde de las piezas. */
 export function ruta(de: Pieza, a: Pieza): Punto[] {
   const [x0, y0] = de.en;
   const [x1, y1] = a.en;
   const sx = Math.sign(x1 - x0);
   const sy = Math.sign(y1 - y0);
-  const sale = TAMANO[de.tipo].radio + 0.12;
-  const llega = TAMANO[a.tipo].radio + 0.2;
+  const sale = margen(de, sx || sy);
+  const llega = margen(a, -(sy || sx));
   if (!sy) return [iso([x0 + sx * sale, y0]), iso([x1 - sx * llega, y1])];
   if (!sx) return [iso([x0, y0 + sy * sale]), iso([x1, y1 - sy * llega])];
   return [iso([x0 + sx * sale, y0]), iso([x1, y0]), iso([x1, y1 - sy * llega])];

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Pieza } from '../src/ejercicios/tipos.ts';
 import { diferencia } from '../src/motor/diferencia.ts';
-import { encuadre, iso, ruta } from '../src/motor/geometria.ts';
+import { CELDA, TAMANO, encuadre, iso, ruta } from '../src/motor/geometria.ts';
 import { faseMensaje } from '../src/motor/tiempo.ts';
 
 const pieza = (id: string, x: number, y: number): Pieza => ({ id, tipo: 'servidor', en: [x, y], titulo: id });
@@ -45,4 +45,10 @@ test('el encuadre contiene las piezas con margen', () => {
 test('diferencia entre dos escenas', () => {
   const [a, b, c] = [pieza('a', 0, 0), pieza('b', 1, 0), pieza('c', 2, 0)];
   assert.deepEqual(diferencia([a, b], [b, c]), { entran: ['c'], salen: ['a'], quedan: ['b'] });
+});
+
+test('una flecha que llega por detrás termina fuera del bloque, que la taparía', () => {
+  const llegada = ruta(pieza('a', 0, 0), pieza('b', 4, 0))[1]!;
+  const borde = iso([4, 0])[0] - TAMANO.servidor.radio * 2 * (Math.sqrt(3) / 2) * CELDA;
+  assert.ok(llegada[0] < borde, `${llegada[0]} < ${borde}`);
 });
