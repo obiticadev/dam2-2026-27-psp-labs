@@ -2897,7 +2897,7 @@ java Cliente.java
 <li><code>22:00</code> u <code>8:00</code> no pasan de la recepción.</li>
 <li>Tras diez reservas válidas, la siguiente da <code>COMPLETO</code>.</li>
 </ul></dd>
-<dt>Cuidado</dt><dd>La expresión solo comprueba el formato: <code>31/02/2027</code> pasa. Si quieres rechazarla, conviértela con <code>LocalDate.parse</code> (ampliación, no lo pide el enunciado). La respuesta <code>OCUPADA</code> solo funciona si los tres servidores comparten el registro; si lo lanzas en programas separados, cada uno tendría el suyo.</dd>
+<dt>Cuidado</dt><dd>La expresión solo comprueba el formato: <code>31/02/2027</code> pasa. Si quieres rechazarla (ampliación, no lo pide el enunciado), conviértela con <code>LocalDate.parse</code>, el patrón <code>dd/MM/uuuu</code> y <code>ResolverStyle.STRICT</code>. Con <code>dd/MM/yyyy</code> y el modo normal no falla: la cambia por el 28 de febrero. La respuesta <code>OCUPADA</code> solo funciona si los tres servidores comparten el registro; si lo lanzas en programas separados, cada uno tendría el suyo.</dd>
 </dl>
 </div>
 
