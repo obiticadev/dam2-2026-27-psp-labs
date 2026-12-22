@@ -1,7 +1,7 @@
 import type { Mensaje } from '../ejercicios/tipos.ts';
 
 /** Segundos que tarda un mensaje en recorrer su enlace. */
-export const VIAJE = 1.1;
+export const VIAJE = 1.5;
 
 export type Fase = { fase: 'oculto' | 'viaja' | 'retenido' | 'fin'; avance: number };
 

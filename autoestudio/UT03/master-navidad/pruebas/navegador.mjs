@@ -29,8 +29,8 @@ async function pagina(ruta, opciones, prueba) {
   await contexto.close();
 }
 const foto = (p, nombre) => capturas && p.screenshot({ path: `${capturas}/${nombre}.png` });
-const piezas = (p) => p.evaluate(() => [...document.querySelectorAll('.capa-piezas > g')].map((g) => [g.dataset.pieza, g.getAttribute('style')]));
-const puntos = (p) => p.evaluate(() => [...document.querySelectorAll('.punto')].map((g) => g.getAttribute('transform')));
+const piezas = (p) => p.evaluate(() => [...document.querySelectorAll('.capa-piezas > g')].map((g) => [g.dataset.pieza, g.getAttribute('transform'), g.style.opacity]));
+const puntos = (p) => p.evaluate(() => [...document.querySelectorAll('.punto:not(.se-va)')].map((g) => g.getAttribute('transform')));
 
 const texto = (p, s) => p.locator(s).textContent();
 const ids = async (p) => (await piezas(p)).map(([id]) => id).toSorted();
@@ -42,7 +42,7 @@ const pruebas = {
     await pagina('/ejercicios/recepcion/#paso-6', {}, async (p) => {
       const esperadas = await ids(p);
       await p.evaluate(() => { for (const n of [1, 9, 2, 8, 3, 7, 4, 1, 9, 6]) document.querySelector(`[data-ir="${n - 1}"]`).click(); });
-      await espera(700);
+      await espera(2200);
       assert.deepEqual(await ids(p), esperadas);
     });
   },
@@ -51,7 +51,7 @@ const pruebas = {
       const salto = await piezas(p);
       await p.goto(`${BASE}/ejercicios/recepcion/?avanzando`);
       for (let i = 0; i < 7; i++) await p.keyboard.press('ArrowRight');
-      await espera(700);
+      await espera(2200);
       assert.equal(hash(p), '#paso-8');
       assert.deepEqual(await piezas(p), salto);
     });
@@ -78,14 +78,14 @@ const pruebas = {
     await p.goto(`${BASE}/ejercicios/recepcion/#paso-6`);
     await p.clock.pauseAt(Date.now() + 5000);
     await p.evaluate(() => document.querySelector('#repetir').click());
-    await p.clock.runFor(700);
+    await p.clock.runFor(1100);
     const x = async () => Number((await puntos(p))[0].match(/\(([-\d.]+)/)[1]);
     const antes = await x();
     await p.clock.fastForward(60_000);
     const largo = await p.evaluate(() => document.querySelector('[data-enlace]').getTotalLength());
     const avance = Math.abs((await x()) - antes);
     // 0,05 s de reloj por fotograma; se admiten dos fotogramas
-    assert.ok(avance > 0 && avance <= (largo * 0.1) / 1.1 + 1, `avanzó ${avance} de ${largo}`);
+    assert.ok(avance > 0 && avance <= (largo * 0.1) / 1.5 + 1, `avanzó ${avance} de ${largo}`);
     await contexto.close();
   },
   async 'el movimiento reducido deja la escena quieta'() {
@@ -95,6 +95,52 @@ const pruebas = {
       await espera(500);
       assert.equal(await escena(), antes);
       assert.match(antes, /1 × new Socket/);
+    });
+  },
+  async 'la cámara se queda quieta mientras la escena cabe'() {
+    await pagina('/ejercicios/recepcion/', {}, async (p) => {
+      const vista = () => p.getAttribute('.escena', 'viewBox');
+      let cambios = 0;
+      for (let i = 0, antes = await vista(); i < 8; i++) {
+        await p.keyboard.press('ArrowRight');
+        await espera(1000);
+        const ahora = await vista();
+        if (ahora !== antes) cambios++;
+        antes = ahora;
+      }
+      assert.ok(cambios <= 3, `${cambios} movimientos`);
+    });
+  },
+  async 'zoom con rueda, doble clic, teclas y botón'() {
+    await pagina('/ejercicios/recepcion/#paso-6', {}, async (p) => {
+      const ancho = async () => Number((await p.getAttribute('.escena', 'viewBox')).split(' ')[2]);
+      const base = await ancho();
+      const caja = await p.locator('.escena').boundingBox();
+      await p.mouse.move(caja.x + 300, caja.y + 300);
+      await p.keyboard.down('Control');
+      await p.mouse.wheel(0, -200);
+      await p.keyboard.up('Control');
+      await espera(100);
+      assert.ok((await ancho()) < base * 0.8);
+      const antes = await p.getAttribute('.escena', 'viewBox');
+      await p.mouse.down(); await p.mouse.move(caja.x + 360, caja.y + 330); await p.mouse.up();
+      assert.notEqual(await p.getAttribute('.escena', 'viewBox'), antes);
+      await p.click('#ajustar');
+      await espera(500);
+      assert.equal(await ancho(), base);
+      assert.ok(await p.locator('#ajustar').isHidden());
+      await p.mouse.dblclick(caja.x + 300, caja.y + 300);
+      await espera(500);
+      assert.ok(Math.abs((await ancho()) - base / 2) < 1);
+      await p.keyboard.press('0');
+      await espera(500);
+      assert.equal(await ancho(), base);
+      await p.keyboard.press('+');
+      await espera(500);
+      assert.ok((await ancho()) < base);
+      await p.keyboard.press('ArrowLeft');
+      await espera(1500);
+      assert.ok(await p.locator('#ajustar').isHidden());
     });
   },
   async 'un paso inválido en la dirección abre el primero'() {
@@ -163,7 +209,7 @@ const revisar = () => {
   const fallos = [];
   if (document.documentElement.scrollWidth > innerWidth) fallos.push('desplazamiento horizontal');
   const marco = document.querySelector('.escena').getBoundingClientRect();
-  const cajas = [...document.querySelectorAll('.capa-piezas .etiqueta')].map((e) => [e.textContent, e.getBoundingClientRect()]);
+  const cajas = [...document.querySelectorAll('.capa-sobre .etiqueta, .capa-hud .etiqueta')].map((e) => [e.textContent, e.getBoundingClientRect()]);
   const pisa = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
   cajas.forEach(([t, a], i) => {
     if (a.left < marco.left || a.right > marco.right || a.top < marco.top || a.bottom > marco.bottom) fallos.push(`«${t}» se sale`);
@@ -179,7 +225,7 @@ for (const slug of lecciones)
       const fallos = [];
       for (let n = 1; n <= total; n++) {
         assert.equal(hash(p), `#paso-${n}`);
-        await espera(1000);
+        await espera(2000);
         fallos.push(...(await p.evaluate(revisar)).map((f) => `paso ${n}: ${f}`));
         await foto(p, `${slug}-${nombre}-${n}`);
         if (n < total) await p.click('#siguiente');

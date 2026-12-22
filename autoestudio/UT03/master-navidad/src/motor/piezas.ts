@@ -1,175 +1,127 @@
-import type { Enlace, Mensaje, Paso, Pieza, Punto } from '../ejercicios/tipos.ts';
-import { ALTO_FICHA, CELDA, TAMANO, ancho, anchoTarjeta, iso, ruta } from './geometria.ts';
+import type { Mensaje, Paso, Pieza } from '../ejercicios/tipos.ts';
+import type { Plan, Vista } from './camara.ts';
+import { ICONOS, bloque, candado, escapar, linea, n, portatil, rack, rombo, silueta, sombra } from './dibujo.ts';
+import { ALTO, ALTO_FICHA, ANCHO, type Etiqueta, MEDIA, TAMANO, anchoEtiqueta, cajaLista, etiquetas, iso, ruta, tamanoPanel } from './geometria.ts';
 
-const escapar = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-const n = (v: number) => Math.round(v * 10) / 10;
-const pts = (ps: Punto[]) => ps.map(([x, y]) => `${n(x)},${n(y)}`).join(' ');
-
-/** Polígono con las esquinas redondeadas `r` píxeles. */
-function redondo(ps: Punto[], r: number): string {
-  const hacia = (a: Punto, b: Punto): Punto => {
-    const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    const k = Math.min(r, d / 2) / d;
-    return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
-  };
-  return ps.map((p, i) => {
-    const antes = hacia(p, ps.at(i - 1)!);
-    const luego = hacia(p, ps[(i + 1) % ps.length]!);
-    return `${i ? 'L' : 'M'}${n(antes[0])} ${n(antes[1])}Q${n(p[0])} ${n(p[1])} ${n(luego[0])} ${n(luego[1])}`;
-  }).join('') + 'Z';
+export function pastilla(e: Etiqueta, k = 1): string {
+  const w = anchoEtiqueta(e.texto, e.icono);
+  const izq = -w / 2;
+  return `<g class="etiqueta ${e.clase}" data-clave="${e.clase}" transform="translate(${n(e.x)} ${n(e.y)}) scale(${k})"><rect class="canto" x="${n(izq)}" y="${-MEDIA + 2.4}" width="${n(w)}" height="${2 * MEDIA}" rx="${MEDIA}"/><rect class="fondo" x="${n(izq)}" y="${-MEDIA}" width="${n(w)}" height="${2 * MEDIA}" rx="${MEDIA}"/><g class="contenido">${e.icono ? `<g class="icono" transform="translate(${n(izq + 15)} 0)">${ICONOS[e.icono]}</g>` : ''}<text x="${e.icono ? 7.5 : 0}" y="3.700">${escapar(e.texto)}</text></g></g>`;
 }
 
-/** Bloque isométrico apoyado en `base`, con tres caras y contorno. */
-function bloque(radio: number, alto: number, tono: string, base = 0, r = 12): string {
-  const e = (x: number, y: number, z: number) => iso([x * radio, y * radio], z + base);
-  const arriba = alto;
-  const contorno = [e(-1, -1, arriba), e(1, -1, arriba), e(1, -1, 0), e(1, 1, 0), e(-1, 1, 0), e(-1, 1, arriba)];
-  return `<g class="tono-${tono}">
-    <path class="cara-izq" d="${redondo(contorno, r)}"/>
-    <path class="cara-der" d="${redondo([e(1, 1, arriba), e(1, -1, arriba), e(1, -1, 0), e(1, 1, 0)], r * 0.7)}"/>
-    <path class="cara-top" d="${redondo([e(-1, -1, arriba), e(1, -1, arriba), e(1, 1, arriba), e(-1, 1, arriba)], r)}"/>
-    <path class="contorno" d="${redondo(contorno, r)}"/></g>`;
-}
-
-export function pastilla(x: number, y: number, texto: string, clase = ''): string {
-  const w = ancho(texto);
-  return `<g class="etiqueta ${clase}" transform="translate(${n(x)} ${n(y)})"><rect class="sombra" x="${n(-w / 2 + 1.5)}" y="-10" width="${n(w)}" height="25" rx="12.5"/><rect x="${n(-w / 2)}" y="-13" width="${n(w)}" height="25" rx="12.5"/><text y="4">${escapar(texto)}</text></g>`;
-}
-
-function tarjeta(x: number, y: number, titulo: string, lineas: string[]): string {
-  const w = anchoTarjeta(titulo, lineas);
-  const cabecera = titulo ? 30 : 8;
-  const h = cabecera + 8 + lineas.length * 20;
-  const filas = lineas.map((l, i) => {
-    const alto = cabecera + i * 20;
-    const activa = l.startsWith('▶');
-    return `${activa ? `<rect class="fila-activa" x="6" y="${alto}" width="${n(w - 12)}" height="20" rx="5"/>` : ''}<text x="14" y="${alto + 14}">${escapar(l)}</text>`;
-  }).join('');
-  return `<g class="etiqueta tarjeta" transform="translate(${n(x)} ${n(y)})"><rect class="sombra" x="2" y="3" width="${n(w)}" height="${h}" rx="9"/><rect width="${n(w)}" height="${h}" rx="9"/>${titulo ? `<text class="tarjeta-titulo" x="14" y="19">${escapar(titulo)}</text><path class="raya" d="M10 27H${n(w - 10)}"/>` : ''}${filas}</g>`;
-}
+export const filas = (lineas: string[], y0: number, w: number, antes: string[] = lineas): string => lineas.map((l, i) => {
+  const y = y0 + i * 19;
+  const nueva = !antes.includes(l);
+  return `<g class="fila${nueva ? ' fila--nueva' : ''}">${l.startsWith('▶') ? `<rect class="fila-activa" x="6" y="${y}" width="${n(w - 12)}" height="18" rx="5"/>` : ''}<text x="14" y="${y + 13}">${escapar(l)}</text></g>`;
+}).join('');
 
 /** Título repartido en dos líneas si no cabe en la cara del bloque. */
 function rotulo(texto: string, y: number): string {
-  if (texto.length <= 13 || !texto.includes(' ')) return `<text class="rotulo" y="${y + 4}">${escapar(texto)}</text>`;
+  if (texto.length <= 12 || !texto.includes(' ')) return `<text class="rotulo" y="${y + 4}">${escapar(texto)}</text>`;
   const palabras = texto.split(' ');
   let corte = 1;
   while (corte < palabras.length - 1 && palabras.slice(0, corte + 1).join(' ').length <= texto.length / 2 + 1) corte++;
-  return `<text class="rotulo" y="${y - 4}">${escapar(palabras.slice(0, corte).join(' '))}</text><text class="rotulo" y="${y + 12}">${escapar(palabras.slice(corte).join(' '))}</text>`;
+  return `<text class="rotulo" y="${y - 3}">${escapar(palabras.slice(0, corte).join(' '))}</text><text class="rotulo" y="${y + 11}">${escapar(palabras.slice(corte).join(' '))}</text>`;
 }
 
-function portatil(z: number): string {
-  const p = (x: number, y: number, h = 0) => iso([x, y], z + h);
-  const pantalla = (m: number): Punto[] => [p(-0.36 + m, -0.24 - m * 0.3, 4 + m * 60), p(0.36 - m, -0.24 - m * 0.3, 4 + m * 60), p(0.36 - m, -0.42 + m * 0.3, 52 - m * 60), p(-0.36 + m, -0.42 + m * 0.3, 52 - m * 60)];
-  const [cx, cy] = p(-0.08, -0.33, 30);
-  return `<g class="portatil">
-    <path class="metal-canto" d="${redondo([p(-0.36, -0.24, 4), p(0.36, -0.24, 4), p(0.36, -0.24), p(0.36, 0.3), p(-0.36, 0.3), p(-0.36, 0.3, 4)], 4)}"/>
-    <path class="metal" d="${redondo([p(-0.36, -0.24, 4), p(0.36, -0.24, 4), p(0.36, 0.3, 4), p(-0.36, 0.3, 4)], 4)}"/>
-    <polygon class="teclas" points="${pts([p(-0.28, -0.17, 4), p(0.28, -0.17, 4), p(0.28, 0.08, 4), p(-0.28, 0.08, 4)])}"/>
-    <polygon class="tactil" points="${pts([p(-0.1, 0.13, 4), p(0.1, 0.13, 4), p(0.1, 0.25, 4), p(-0.1, 0.25, 4)])}"/>
-    <path class="metal" d="${redondo(pantalla(0), 5)}"/>
-    <path class="pantalla" d="${redondo(pantalla(0.05), 3)}"/>
-    <path class="cursor" d="M${n(cx - 8)} ${n(cy - 5)}l7 8l-7 1m11 5l10 5.5"/></g>`;
-}
+const ficha = (texto: string, i: number, clase = '') => {
+  const z = TAMANO.pila.alto + i * ALTO_FICHA;
+  return `<g class="ficha ${clase}" data-ficha="${escapar(texto)}">${bloque(0.36, ALTO_FICHA - 3, 'amarillo', z, 6)}<text class="ficha-texto" y="${n(-z + 0.36 * 2 * ALTO - 3)}">${escapar(texto)}</text></g>`;
+};
 
-function rack(z: number): string {
-  const piso = (h: number) => {
-    const [x, y] = iso([-0.12, 0.27], z + h + 5);
-    return `<g class="rack">${bloque(0.27, 11, 'rack', z + h, 4)}</g>` + [0, 1, 2].map((i) => `<circle class="led led--${i}" cx="${n(x + i * 6)}" cy="${n(y + i * 3.5)}" r="1.7"/>`).join('');
-  };
-  return piso(0) + piso(15);
-}
-
-function candado(x: number, y: number, cerrado: boolean): string {
-  return `<g class="candado ${cerrado ? 'candado--cerrado' : 'candado--abierto'}" transform="translate(${n(x)} ${n(y)})"><path class="arco" d="${cerrado ? 'M-6 -2V-8a6 6 0 0 1 12 0V-2' : 'M-6 -2V-12a6 6 0 0 1 12 0'}"/><rect x="-10" y="-3" width="20" height="15" rx="3.5"/><path class="ojo" d="M0 2.5V6.5"/></g>`;
-}
-
-function interior(p: Pieza): string {
+/** Cuerpo de la pieza, sin etiquetas y centrado en su punto del suelo. */
+export function cuerpo(p: Pieza, antes?: Pieza): string {
   const { radio, alto } = TAMANO[p.tipo];
-  const suelo = radio * CELDA;
   const lineas = p.lineas ?? [];
-  const debajo = pastilla(0, suelo + 22, p.titulo, 'nombre');
-  const encima = (y: number) => {
-    const texto = p.puerto ? `:${p.puerto}${p.etiqueta ? ` · ${p.etiqueta}` : ''}` : p.etiqueta;
-    return texto ? pastilla(0, y, texto, p.puerto ? 'puerto' : 'nota') : '';
-  };
-  const sombra = `<ellipse class="sombra-suelo" cy="${n(suelo * 0.35)}" rx="${n(suelo * 2)}" ry="${n(suelo * 1.05)}"/>`;
-
+  const tinte = `<path class="tinte" d="${silueta(radio, alto)}"/>`;
   switch (p.tipo) {
     case 'cliente':
-      return sombra + bloque(radio, alto, 'crema') + portatil(alto) + debajo + encima(-alto - 84);
+      return sombra(radio, alto) + bloque(radio, alto, 'crema') + tinte + portatil(alto);
     case 'servidor':
-      return sombra + bloque(radio, alto, p.tono ?? 'azul') + rack(alto) + rotulo(p.titulo, -alto / 2 + 22) + encima(-alto - suelo - 18);
-    case 'hilo': {
-      const [x, y] = iso([0, 0], alto);
-      return sombra + bloque(radio, alto, 'verde', 0, 8) + `<path class="hebra" d="M${x - 17} ${y}q4.5 -9 9 0t9 0t9 0t9 0"/>` + debajo + encima(-alto - suelo - 18);
-    }
+      return sombra(radio, alto) + bloque(radio, alto, p.tono ?? 'azul') + tinte + rack(alto) + rotulo(p.titulo, -alto / 2 + 17);
+    case 'hilo':
+      return sombra(radio, alto) + bloque(radio, alto, 'verde', 0, 7) + tinte + `<path class="hebra" d="M-15 ${-alto}q3.750-7 7.500 0t7.500 0t7.500 0t7.500 0"/>`;
     case 'registro': {
-      const rx = suelo * 1.35;
-      const ry = suelo * 0.68;
-      return `${sombra}<g class="tono-violeta"><path class="cara-izq" d="M${-rx} ${-alto}V0a${rx} ${ry} 0 0 0 ${2 * rx} 0V${-alto}z"/><path class="contorno" d="M${-rx} ${-alto}V0a${rx} ${ry} 0 0 0 ${2 * rx} 0V${-alto}"/><ellipse class="cara-top borde" cy="${-alto}" rx="${rx}" ry="${ry}"/></g>`
-        + candado(0, -alto / 2 + 14, p.candado === 'cerrado') + debajo + encima(-alto - ry - 20)
-        + (lineas.length ? tarjeta(radio * 2 * 0.866 * CELDA + 8, -alto - 10, '', lineas) : '');
+      const rx = radio * 2 * ANCHO * 0.94;
+      const ry = rx / 2;
+      const lado = `M${n(-rx)} ${-alto}V0a${n(rx)} ${n(ry)} 0 0 0 ${n(2 * rx)} 0V${-alto}`;
+      return `<ellipse class="sombra-suelo" cy="9" rx="${n(rx)}" ry="${n(ry)}"/><path d="${lado}z" fill="url(#g-cilindro)"/><ellipse class="cara" cy="${-alto}" rx="${n(rx)}" ry="${n(ry)}" fill="url(#g-violeta-tapa)"/><path class="filo" d="M${n(-rx)} ${-alto}a${n(rx)} ${n(ry)} 0 0 0 ${n(2 * rx)} 0" transform="translate(0 1.4)"/><path class="contorno" d="${lado}"/><ellipse class="contorno" cy="${-alto}" rx="${n(rx)}" ry="${n(ry)}"/>`
+        + candado(0, -alto / 2 + 11, p.candado === 'cerrado');
     }
-    case 'pila':
-      return sombra + bloque(radio, alto, 'crema', 0, 8) + lineas.map((l, i) => {
-        const z = alto + i * ALTO_FICHA;
-        const [x, y] = iso([0, 0.36], z + 8);
-        return `${bloque(0.36, ALTO_FICHA - 4, 'amarillo', z, 6)}<text class="ficha-texto" x="${n(x + 22)}" y="${n(y + 7)}">${escapar(l)}</text>`;
-      }).join('') + debajo + encima(-alto - lineas.length * ALTO_FICHA - suelo - 12);
-    case 'panel': {
-      const h = 38 + lineas.length * 20;
-      return tarjeta(-anchoTarjeta(p.titulo, lineas) / 2, -h / 2, p.titulo, lineas);
+    case 'pila': {
+      const previas = antes?.lineas ?? lineas;
+      const salen = previas.map((l, i) => ({ l, i })).filter(({ l }) => !lineas.includes(l));
+      return sombra(radio, alto) + bloque(radio, alto, 'crema', 0, 8)
+        + lineas.map((l, i) => ficha(l, i, previas.includes(l) ? '' : 'ficha--entra')).join('')
+        + salen.map(({ l, i }) => ficha(l, i, 'ficha--sale')).join('');
     }
+    case 'panel':
+      return '';
   }
 }
 
-export const posicion = (p: Pieza) => {
-  const [x, y] = iso(p.en);
-  return `transform:translate(${n(x)}px,${n(y)}px)`;
-};
-export const clasePieza = (p: Pieza) => `pieza pieza--${p.tipo} es-${p.estado ?? 'normal'}`;
-export const dentro = (p: Pieza) => `<g class="cuerpo">${interior(p)}</g>`;
-
-export const dibujarPieza = (p: Pieza): string =>
-  `<g data-pieza="${escapar(p.id)}" class="${clasePieza(p)}" style="${posicion(p)}">${dentro(p)}</g>`;
-
-/** De atrás hacia delante; los paneles, siempre encima. */
-export const enOrden = (ps: Pieza[]) =>
-  ps.toSorted((a, b) => Number(a.tipo === 'panel') - Number(b.tipo === 'panel') || a.en[0] + a.en[1] - b.en[0] - b.en[1]);
-
-export function dibujarEnlace(e: Enlace, piezas: Pieza[]): string {
-  const de = piezas.find((p) => p.id === e.de)!;
-  const a = piezas.find((p) => p.id === e.a)!;
-  const camino = ruta(de, a);
-  const d = camino.length === 3
+/** Etiquetas de la pieza; van en una capa superior para que ningún bloque las tape. */
+export function sobre(p: Pieza, k = 1, antes?: Pieza): string {
+  const lista = p.tipo === 'registro' && p.lineas?.length
     ? (() => {
-        const [p, q, r] = camino as [Punto, Punto, Punto];
-        const cerca = (o: Punto): Punto => {
-          const l = Math.hypot(o[0] - q[0], o[1] - q[1]) || 1;
-          const k = Math.min(14, l / 2) / l;
-          return [q[0] + (o[0] - q[0]) * k, q[1] + (o[1] - q[1]) * k];
-        };
-        const [s, t] = [cerca(p), cerca(r)];
-        return `M${n(p[0])} ${n(p[1])}L${n(s[0])} ${n(s[1])}Q${n(q[0])} ${n(q[1])} ${n(t[0])} ${n(t[1])}L${n(r[0])} ${n(r[1])}`;
+        const { x0, y0 } = cajaLista(p);
+        const { w, h } = tamanoPanel('', p.lineas);
+        return `<g class="etiqueta tarjeta" transform="translate(${n(x0)} ${y0}) scale(${k})"><rect class="canto" y="2.500" width="${n(w)}" height="${h}" rx="8"/><rect class="fondo" width="${n(w)}" height="${h}" rx="8"/>${filas(p.lineas, 8, w, antes?.lineas)}</g>`;
       })()
-    : `M${n(camino[0]![0])} ${n(camino[0]![1])}L${n(camino[1]![0])} ${n(camino[1]![1])}`;
-  return `<path data-enlace="${escapar(e.id)}" class="enlace enlace--${e.estilo ?? 'solido'}" d="${d}" marker-start="url(#punta)" marker-end="url(#punta)"/>`;
+    : '';
+  return etiquetas(p, k).map((e) => pastilla(e, k)).join('') + lista;
 }
 
+export function panel(p: Pieza, antes?: Pieza): string {
+  const { w, h } = tamanoPanel(p.titulo, p.lineas ?? []);
+  return `<rect class="canto" y="3" width="${n(w)}" height="${h}" rx="9"/><rect class="fondo" width="${n(w)}" height="${h}" rx="9"/><text class="tarjeta-titulo" x="14" y="19">${escapar(p.titulo)}</text><path class="raya" d="M12 27H${n(w - 12)}"/>${filas(p.lineas ?? [], 32, w, antes?.lineas)}`;
+}
+
+export const clasePieza = (p: Pieza) => `pieza pieza--${p.tipo} es-${p.estado ?? 'normal'}`;
+export const halo = (p: Pieza) => (p.tipo === 'panel' ? '' : `<path class="halo" d="${rombo(TAMANO[p.tipo].radio + 0.17)}"/>`);
+export const dibujarPieza = (p: Pieza): string => {
+  const [x, y] = iso(p.en);
+  return `<g data-pieza="${escapar(p.id)}" class="${clasePieza(p)}" transform="translate(${n(x)} ${n(y)})">${halo(p)}<g class="cuerpo">${cuerpo(p)}</g></g>`;
+};
+export const dibujarSobre = (p: Pieza, k = 1): string => {
+  const [x, y] = iso(p.en);
+  return `<g data-sobre="${escapar(p.id)}" class="es-${p.estado ?? 'normal'}" transform="translate(${n(x)} ${n(y)})">${sobre(p, k)}</g>`;
+};
+export const dibujarPanel = (p: Pieza, s: Plan['paneles'][number]): string =>
+  `<g data-panel="${escapar(p.id)}" class="etiqueta tarjeta" style="transform:translate(${n(s.caja.x0)}px,${n(s.caja.y0)}px) scale(${n(s.escala)})">${panel(p)}</g>`;
+
+/** De atrás hacia delante. */
+export const enOrden = (ps: Pieza[]) =>
+  ps.filter((p) => p.tipo !== 'panel').toSorted((a, b) => a.en[0] + a.en[1] - b.en[0] - b.en[1] || a.en[0] - b.en[0]);
+
+export const trazo = (de: Pieza, a: Pieza) => linea(ruta(de, a), 11);
+
 export const dibujarPunto = (m: Mensaje): string =>
-  `<g class="punto punto--${m.tipo}"><circle r="6.5"/>${m.tipo === 'error' ? '<path d="M-2.6 -2.6L2.6 2.6M2.6 -2.6L-2.6 2.6"/>' : ''}${m.etiqueta ? pastilla(0, -24, m.etiqueta, 'dato') : ''}</g>`;
+  `<g class="punto punto--${m.tipo}"><circle r="${m.tipo === 'conexion' ? 4 : 4.7}"/>${m.tipo === 'error' ? '<path d="M-1.900-1.900L1.900 1.900M1.900-1.900L-1.900 1.900"/>' : ''}</g>`;
 
-const cara = (tono: string) => ['top', 'izq', 'der'].map((c) =>
-  `<linearGradient id="g-${tono}-${c}" x1="0" y1="0" x2="${c === 'top' ? 0.4 : 0}" y2="1"><stop offset="0" style="stop-color:var(--${tono}-${c}-1)"/><stop offset="1" style="stop-color:var(--${tono}-${c}-2)"/></linearGradient>`).join('');
+const parada = (v: string, o: number) => `<stop offset="${o}" style="stop-color:var(--${v})"/>`;
+const DEFS = `<defs>${['crema', 'azul', 'naranja', 'verde', 'violeta', 'amarillo', 'metal'].map((t) => `<linearGradient id="g-${t}-tapa" x1="0" y1="0" x2=".35" y2="1">${parada(`${t}-1`, 0)}${parada(`${t}-2`, 1)}</linearGradient><linearGradient id="g-${t}-lado" x1="0" y1="0" x2="0" y2="1">${parada(`${t}-3`, 0)}${parada(`${t}-4`, 1)}</linearGradient>`).join('')}
+  <linearGradient id="g-cilindro">${parada('violeta-3', 0)}${parada('violeta-2', 0.28)}${parada('violeta-3', 0.6)}${parada('violeta-4', 1)}</linearGradient>
+  <linearGradient id="g-pantalla" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c3a6b"/><stop offset="1" stop-color="#0f2145"/></linearGradient>
+  <marker id="punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 .800L9.500 5L0 9.200z" class="punta"/></marker>
+  <marker id="punta-tenue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 .800L9.500 5L0 9.200z" class="punta punta--tenue"/></marker>
+  <pattern id="rejilla" width="${ANCHO / 2}" height="${ALTO / 2}" patternUnits="userSpaceOnUse"><path d="M0 ${ALTO / 4}L${ANCHO / 4} 0L${ANCHO / 2} ${ALTO / 4}L${ANCHO / 4} ${ALTO / 2}Z" class="rejilla"/></pattern>
+  <radialGradient id="g-foco"><stop offset=".35" stop-color="#fff"/><stop offset=".75" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <mask id="foco" maskUnits="userSpaceOnUse" x="-6000" y="-6000" width="12000" height="12000"><ellipse class="foco" rx="1" ry="1" fill="url(#g-foco)"/></mask></defs>`;
 
-const DEFS = `<defs>${['crema', 'azul', 'naranja', 'verde', 'violeta', 'amarillo', 'rack'].map(cara).join('')}
-  <marker id="punta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" class="punta"/></marker>
-  <pattern id="rejilla" width="${CELDA / 2}" height="${CELDA / 2}" patternUnits="userSpaceOnUse" patternTransform="matrix(.866 .5 -.866 .5 0 0)"><path d="M${CELDA / 2} 0H0V${CELDA / 2}" class="rejilla"/></pattern></defs>`;
+export const ajusteHud = (v: Vista, zoom: number) => `translate(${n(v.x)} ${n(v.y)}) scale(${(1 / zoom).toFixed(5)})`;
+export const ajusteFoco = (v: Vista) => `translate(${n(v.x + v.w / 2)} ${n(v.y + v.h / 2)}) scale(${n(v.w * 0.62)} ${n(Math.max(v.h * 0.62, v.w * 0.36))})`;
 
-/** Interior del <svg>: suelo, enlaces, piezas y capa de mensajes. */
-export const dibujarEscena = (p: Paso): string => `${DEFS}
-  <rect class="suelo" x="-3000" y="-3000" width="6000" height="6000" fill="url(#rejilla)"/>
-  <g class="capa-enlaces">${p.enlaces.map((e) => dibujarEnlace(e, p.piezas)).join('')}</g>
-  <g class="capa-piezas">${enOrden(p.piezas).map(dibujarPieza).join('')}</g>
-  <g class="capa-mensajes"></g>`;
-
+/** Interior del <svg> de un paso, ya colocado. */
+export function dibujarEscena(p: Paso, plan: Plan): string {
+  const pieza = (id: string) => p.piezas.find((x) => x.id === id)!;
+  const orden = enOrden(p.piezas);
+  return `${DEFS}
+  <rect x="-6000" y="-6000" width="12000" height="12000" fill="url(#rejilla)" mask="url(#foco)"/>
+  <g class="capa-suelo"></g>
+  <g class="capa-enlaces">${p.enlaces.map((e) => `<path data-enlace="${escapar(e.id)}" class="enlace enlace--${e.estilo ?? 'solido'}" d="${trazo(pieza(e.de), pieza(e.a))}"/>`).join('')}</g>
+  <g class="capa-mensajes"></g>
+  <g class="capa-piezas">${orden.map(dibujarPieza).join('')}</g>
+  <g class="capa-sobre">${orden.map((x) => dibujarSobre(x, plan.escalaTexto)).join('')}</g>
+  <g class="capa-hud" transform="${ajusteHud(plan.vista, plan.zoom)}">${plan.paneles.map((s) => dibujarPanel(pieza(s.id), s)).join('')}</g>`;
+}

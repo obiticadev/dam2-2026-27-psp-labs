@@ -94,7 +94,9 @@ Aprender y controlar la UT03 de PSP (comunicaciones en red) en **7 días**, haci
 - **Mensajes:** puntos que recorren la línea. Colores con leyenda: conexión, petición, respuesta y error. La etiqueta muestra lo enviado (`writeUTF("S12345")`).
 - **Espera:** el punto late mientras `accept()`, `readUTF()` o `lock()` bloquean.
 - **Llegada y fallo:** anillo verde que se expande, o estallido rojo con una ×.
-- **Cambio de paso:** las piezas entran o se desplazan con suavidad, la cámara reencuadra y el indicador que cambia destella.
+- **Cambio de paso:** primero sale lo que sobra, después se mueve lo que queda, caen las piezas nuevas de una en una, se trazan los enlaces y solo entonces empieza el tráfico. Un anillo en el suelo señala lo que ha cambiado, y los indicadores cuentan hasta su nuevo valor.
+- **Cámara:** se planifica para toda la lección y no se mueve mientras la escena siga cabiendo. Los paneles van en una esquina libre, a tamaño de pantalla, sin afectar al encuadre.
+- **Zoom propio:** Ctrl + rueda, pellizco, doble clic o `+`/`−`; arrastrar mueve y `0` vuelve al encuadre. Al cambiar de paso se reinicia. En táctil, deslizar cambia de paso.
 - **Tiempos de partida, tomados de la referencia:** texto 0,36 s, llegada 0,45 s, fallo 0,65 s, latido 0,8 s, destello 1,5 s.
 - **Bucle:** el tráfico del paso se repite hasta pausar o avanzar. Lo que ocurre una sola vez (llenar un registro, crear un hilo) no se duplica en cada vuelta.
 - **Azar:** en la animación es fijo por paso, para que el texto coincida con lo que se ve. El texto aclara que en Java cambia.

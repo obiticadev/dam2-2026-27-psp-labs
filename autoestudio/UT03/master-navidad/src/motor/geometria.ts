@@ -1,73 +1,84 @@
 import type { Pieza, Punto } from '../ejercicios/tipos.ts';
 
-export const CELDA = 64;
-const COS30 = Math.sqrt(3) / 2;
+/** Media celda en pantalla: perspectiva 2:1. */
+export const ANCHO = 54;
+export const ALTO = 27;
 
-export const iso = ([x, y]: Punto, z = 0): Punto => [(x - y) * COS30 * CELDA, (x + y) * 0.5 * CELDA - z];
+export const iso = ([x, y]: Punto, z = 0): Punto => [(x - y) * ANCHO, (x + y) * ALTO - z];
 
 /** Mitad del lado que ocupa cada pieza en el suelo (en celdas) y altura (en píxeles). */
 export const TAMANO: Record<Pieza['tipo'], { radio: number; alto: number }> = {
-  cliente: { radio: 0.72, alto: 14 },
-  servidor: { radio: 0.62, alto: 58 },
-  hilo: { radio: 0.36, alto: 30 },
-  registro: { radio: 0.5, alto: 64 },
-  pila: { radio: 0.5, alto: 14 },
+  cliente: { radio: 0.8, alto: 14 },
+  servidor: { radio: 0.56, alto: 44 },
+  hilo: { radio: 0.36, alto: 22 },
+  registro: { radio: 0.38, alto: 48 },
+  pila: { radio: 0.46, alto: 10 },
   panel: { radio: 0, alto: 0 },
 };
+export const ALTO_FICHA = 15;
 
-export const ALTO_FICHA = 20;
-export const LETRA = 7.3;
-export const ancho = (texto: string) => texto.length * LETRA + 22;
-export const anchoTarjeta = (titulo: string, lineas: string[]) =>
-  Math.max(titulo.length, ...lineas.map((l) => l.length)) * LETRA + 30;
+export interface Caja { x0: number; y0: number; x1: number; y1: number }
+export type Icono = 'usuario' | 'enchufe' | 'reloj' | 'alerta' | 'hebra' | 'pila' | 'datos' | 'ok';
+export interface Etiqueta { x: number; y: number; texto: string; clase: string; icono?: Icono }
 
-/** Caja que ocupa la pieza en pantalla, con etiquetas, respecto a su centro en el suelo. */
-export function caja(p: Pieza): { x0: number; y0: number; x1: number; y1: number } {
-  const lineas = p.lineas ?? [];
-  if (p.tipo === 'panel') {
-    const w = anchoTarjeta(p.titulo, lineas);
-    const h = 38 + lineas.length * 20;
-    return { x0: -w / 2, x1: w / 2, y0: -h / 2, y1: h / 2 };
+const LETRA = 6.35;
+export const MEDIA = 10.5;
+export const anchoEtiqueta = (texto: string, icono?: Icono) => texto.length * LETRA + 19 + (icono ? 15 : 0);
+export const cajaEtiqueta = (e: Pick<Etiqueta, 'x' | 'y' | 'texto' | 'icono'>, k = 1): Caja => {
+  const w = (anchoEtiqueta(e.texto, e.icono) / 2) * k;
+  return { x0: e.x - w, x1: e.x + w, y0: e.y - MEDIA * k, y1: e.y + (MEDIA + 3) * k };
+};
+
+export const LETRA_PANEL = 6.95;
+export const tamanoPanel = (titulo: string, lineas: string[]) => ({
+  w: Math.max(titulo.length, ...lineas.map((l) => l.length)) * LETRA_PANEL + 30,
+  h: (titulo ? 32 : 9) + lineas.length * 19 + 8,
+});
+
+const alturaTotal = (p: Pieza) => TAMANO[p.tipo].alto + (p.tipo === 'pila' ? (p.lineas?.length ?? 0) * ALTO_FICHA : 0);
+
+/** Pastillas de una pieza, respecto a su centro en el suelo. */
+export function etiquetas(p: Pieza, k = 1): Etiqueta[] {
+  const { radio } = TAMANO[p.tipo];
+  const suelo = radio * 2 * ALTO;
+  const cima = { cliente: 74, servidor: 32, hilo: 4, registro: 4, pila: 4, panel: 0 }[p.tipo] + alturaTotal(p) + (p.tipo === 'cliente' || p.tipo === 'servidor' ? 0 : suelo);
+  const arriba = -cima - (MEDIA + 5) * k;
+  const lista: Etiqueta[] = [];
+  const estado: Icono | undefined = p.estado === 'espera' ? 'reloj' : p.estado === 'error' ? 'alerta' : undefined;
+  if (p.puerto) lista.push({ x: 0, y: arriba, texto: `:${p.puerto}`, clase: 'puerto', icono: 'enchufe' });
+  if (p.etiqueta) lista.push({ x: 0, y: arriba - (p.puerto ? 26 * k : 0), texto: p.etiqueta, clase: 'nota', icono: estado });
+  if (p.tipo !== 'servidor') {
+    const icono = ({ cliente: 'usuario', hilo: 'hebra', registro: 'datos', pila: 'pila' } as const)[p.tipo as 'cliente'];
+    lista.push({ x: 0, y: suelo + (MEDIA + 9) * k, texto: p.titulo, clase: 'nombre', icono });
   }
-  const { radio, alto } = TAMANO[p.tipo];
-  const mitad = radio * 2 * COS30 * CELDA;
-  const altura = p.tipo === 'pila' ? alto + lineas.length * ALTO_FICHA : alto + (p.tipo === 'cliente' ? 66 : 14);
-  const etiquetas = Math.max(ancho(p.titulo), ancho(p.etiqueta ?? '')) / 2;
-  const tarjeta = p.tipo === 'registro' && lineas.length ? mitad + 12 + anchoTarjeta('', lineas) : 0;
-  return {
-    x0: -Math.max(mitad, etiquetas),
-    x1: Math.max(mitad, etiquetas, tarjeta),
-    y0: -radio * CELDA - altura - 34,
-    y1: Math.max(radio * CELDA + 40, tarjeta ? lineas.length * 20 - 30 : 0),
-  };
+  return lista;
 }
 
-const MINIMO = { w: 640, h: 440 };
-const MARGEN = 36;
-
-export function encuadre(ps: Pieza[]) {
-  let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
-  for (const p of ps) {
-    const [x, y] = iso(p.en);
-    const c = caja(p);
-    x0 = Math.min(x0, x + c.x0);
-    y0 = Math.min(y0, y + c.y0);
-    x1 = Math.max(x1, x + c.x1);
-    y1 = Math.max(y1, y + c.y1);
-  }
-  const w = Math.max(x1 - x0 + 2 * MARGEN, MINIMO.w);
-  const h = Math.max(y1 - y0 + 2 * MARGEN, MINIMO.h);
-  return { x: (x0 + x1 - w) / 2, y: (y0 + y1 - h) / 2, w, h };
+/** Cajas en pantalla que ocupa una pieza: cuerpo, etiquetas y, en un registro, su lista. */
+export function cajas(p: Pieza, k = 1): Caja[] {
+  const [x, y] = iso(p.en);
+  const { radio } = TAMANO[p.tipo];
+  const suelo = radio * 2 * ALTO;
+  const extra = { cliente: 60, servidor: 28 }[p.tipo as 'cliente'] ?? 0;
+  const cuerpo = { x0: -radio * 2 * ANCHO, x1: radio * 2 * ANCHO, y0: -Math.max(suelo, extra) - alturaTotal(p), y1: suelo };
+  const lista = [cuerpo, ...etiquetas(p, k).map((e) => cajaEtiqueta(e, k))];
+  if (p.tipo === 'registro' && p.lineas?.length) lista.push(cajaLista(p, k));
+  return lista.map((c) => ({ x0: c.x0 + x, x1: c.x1 + x, y0: c.y0 + y, y1: c.y1 + y }));
+}
+export function cajaLista(p: Pieza, k = 1): Caja {
+  const { w, h } = tamanoPanel('', p.lineas!);
+  const x0 = TAMANO.registro.radio * 2 * ANCHO + 12;
+  const y0 = -TAMANO.registro.alto - 14;
+  return { x0, x1: x0 + w * k, y0, y1: y0 + (h + 3) * k };
 }
 
 /** Distancia al centro a la que el enlace queda a la vista. Por detrás (lado negativo), la altura de la pieza lo tapa antes. */
 function margen(p: Pieza, lado: number): number {
-  const { radio, alto } = TAMANO[p.tipo];
-  const altura = alto + (p.tipo === 'pila' ? (p.lineas?.length ?? 0) * ALTO_FICHA : 0);
-  return (lado > 0 ? radio : Math.min(2 * radio, radio + altura / CELDA)) + 0.14;
+  const { radio } = TAMANO[p.tipo];
+  return (lado > 0 ? radio : Math.min(2 * radio, radio + alturaTotal(p) / (2 * ALTO))) + 0.24;
 }
 
-/** Camino por el suelo: primero el eje x y después el eje y, recortado en el borde de las piezas. */
+/** Camino por el suelo, en celdas: primero el eje x y después el eje y, recortado en el borde de las piezas. */
 export function ruta(de: Pieza, a: Pieza): Punto[] {
   const [x0, y0] = de.en;
   const [x1, y1] = a.en;
