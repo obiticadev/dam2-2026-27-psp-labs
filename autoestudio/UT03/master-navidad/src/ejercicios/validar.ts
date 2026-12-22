@@ -8,6 +8,7 @@ export function validarLeccion(l: Leccion, anclas: Set<string>): string[] {
 
   l.pasos.forEach((p, i) => {
     const mal = (texto: string) => errores.push(`${l.slug}, paso ${i + 1}: ${texto}`);
+    if (p.piezas.filter((x) => x.tipo === 'panel').length > 1) mal('más de un panel: comparten esquina');
     const piezas = new Set<string>();
     for (const { id } of p.piezas) {
       if (piezas.has(id)) mal(`pieza repetida «${id}»`);

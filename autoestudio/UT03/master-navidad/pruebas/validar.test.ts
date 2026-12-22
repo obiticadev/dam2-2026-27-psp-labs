@@ -36,6 +36,7 @@ test('plantilla inexistente', () => unError((l) => { l.pasos[0]!.pista!.plantill
 test('mensaje por un enlace ausente', () => unError((l) => { l.pasos[0]!.mensajes[0]!.enlace = 'fantasma'; }, /fantasma/));
 test('enlace hacia una pieza ausente', () => unError((l) => { l.pasos[0]!.enlaces[0]!.a = 'nadie'; }, /nadie/));
 test('pieza repetida', () => unError((l) => { l.pasos[0]!.piezas.push({ id: 'cli', tipo: 'cliente', en: [9, 9], titulo: 'Otro' }); }, /cli/));
+test('dos paneles en la misma esquina', () => unError((l) => { for (const id of ['p', 'q']) l.pasos[0]!.piezas.push({ id, tipo: 'panel', en: [0, 0], titulo: id }); }, /panel/));
 test('mensaje que no cabe en el ciclo', () => unError((l) => { l.pasos[0]!.mensajes[0]!.retener = 2; }, /cli-srv/));
 test('descripción vacía', () => unError((l) => { l.pasos[0]!.descripcion = ' '; }, /descripcion/));
 test('pista con código de varias líneas', () => {

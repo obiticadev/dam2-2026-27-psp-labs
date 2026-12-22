@@ -45,3 +45,11 @@ test('una flecha que llega por detrás termina fuera del bloque, que la taparía
   const borde = iso([4, 0])[0] - TAMANO.servidor.radio * 2 * ANCHO;
   assert.ok(llegada[0] < borde, `${llegada[0]} < ${borde}`);
 });
+
+test('un enlace con codo cambia de carril a mitad de camino, sin seguir la columna de los servidores', () => {
+  const p = (id: string, x: number, y: number) => ({ id, tipo: 'servidor' as const, en: [x, y] as [number, number], titulo: id });
+  const r = ruta(p('a', 6, 0), p('b', 0, 4), 3);
+  assert.equal(r.length, 4);
+  assert.deepEqual([r[1], r[2]], [iso([3, 0]), iso([3, 4])]);
+  assert.equal(ruta(p('a', 6, 0), p('b', 0, 0), 3).length, 2, 'en el mismo carril va recto');
+});

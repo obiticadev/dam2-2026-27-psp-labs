@@ -170,7 +170,7 @@ export class Escenario {
     const finales = [...listo.values(), ...[...this.#lazos.values()].filter((l) => l.trazo < 1 && !l.sale).map((l) => l.inicio + TRAZA)];
     this.#encuadrar(plan.vista, animar ? ahora + (salen.length ? SALE * 0.4 : 0) : -1);
     if (animar && antes)
-      for (const p of destino) if (quedan.includes(p.id) && JSON.stringify(p) !== JSON.stringify(antes.piezas.find((x) => x.id === p.id))) this.#destacar.push(p.id);
+      for (const p of destino) if (quedan.includes(p.id) && (p.estado ?? 'normal') !== 'normal' && JSON.stringify(p) !== JSON.stringify(antes.piezas.find((x) => x.id === p.id))) this.#destacar.push(p.id);
     this.#actual = indice;
     this.#rotular(paso, k);
     this.#trafico(animar ? Math.max(ahora + 0.35, ...finales) + 0.1 : ahora + 0.35);
@@ -400,7 +400,7 @@ export class Escenario {
       }
       const [de, a] = [this.#actores.get(l.e.de), this.#actores.get(l.e.a)];
       if (!de || !a) continue;
-      const d = trazo({ ...de.p, en: de.ahora.en }, { ...a.p, en: a.ahora.en });
+      const d = trazo({ ...de.p, en: de.ahora.en }, { ...a.p, en: a.ahora.en }, l.e.codo);
       if (d !== l.d) {
         l.d = d;
         l.path.setAttribute('d', d);

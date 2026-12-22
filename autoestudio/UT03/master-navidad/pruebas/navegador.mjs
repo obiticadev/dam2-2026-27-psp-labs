@@ -234,10 +234,15 @@ for (const slug of lecciones)
       assert.deepEqual(fallos, []);
     });
 
-const fallos = (await Promise.all(Object.entries(pruebas).map(async ([nombre, prueba]) => {
-  try { await prueba(); console.log('✔', nombre); return 0; }
-  catch (e) { console.log('✖', nombre, '\n ', e.message); return 1; }
-}))).reduce((a, b) => a + b, 0);
+// Doce páginas a la vez: más rápido que en serie, sin ahogar los relojes de las animaciones.
+const cola = Object.entries(pruebas);
+let fallos = 0;
+await Promise.all(Array.from({ length: 12 }, async () => {
+  for (let t; (t = cola.shift());) {
+    try { await t[1](); console.log('✔', t[0]); }
+    catch (e) { fallos++; console.log('✖', t[0], '\n ', e.message); }
+  }
+}));
 await navegador.close();
 servidor.kill();
 process.exit(fallos ? 1 : 0);

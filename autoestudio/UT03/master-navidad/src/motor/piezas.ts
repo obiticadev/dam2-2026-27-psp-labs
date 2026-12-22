@@ -26,7 +26,7 @@ function rotulo(texto: string, y: number): string {
 
 const ficha = (texto: string, i: number, clase = '') => {
   const z = TAMANO.pila.alto + i * ALTO_FICHA;
-  return `<g class="ficha ${clase}" data-ficha="${escapar(texto)}">${bloque(0.36, ALTO_FICHA - 3, 'amarillo', z, 6)}<text class="ficha-texto" y="${n(-z + 0.36 * 2 * ALTO - 3)}">${escapar(texto)}</text></g>`;
+  return `<g class="ficha ${clase}" data-ficha="${escapar(texto)}">${bloque(0.36, ALTO_FICHA - 3, 'amarillo', z, 6)}<text class="ficha-texto" y="${n(-z + 0.36 * 2 * ALTO - (ALTO_FICHA - 3) / 2 - 1)}">${escapar(texto)}</text></g>`;
 };
 
 /** Cuerpo de la pieza, sin etiquetas y centrado en su punto del suelo. */
@@ -94,7 +94,7 @@ export const dibujarPanel = (p: Pieza, s: Plan['paneles'][number]): string =>
 export const enOrden = (ps: Pieza[]) =>
   ps.filter((p) => p.tipo !== 'panel').toSorted((a, b) => a.en[0] + a.en[1] - b.en[0] - b.en[1] || a.en[0] - b.en[0]);
 
-export const trazo = (de: Pieza, a: Pieza) => linea(ruta(de, a), 11);
+export const trazo = (de: Pieza, a: Pieza, codo?: number) => linea(ruta(de, a, codo), 11);
 
 export const dibujarPunto = (m: Mensaje): string =>
   `<g class="punto punto--${m.tipo}"><circle r="${m.tipo === 'conexion' ? 4 : 4.7}"/>${m.tipo === 'error' ? '<path d="M-1.900-1.900L1.900 1.900M1.900-1.900L-1.900 1.900"/>' : ''}</g>`;
@@ -119,7 +119,7 @@ export function dibujarEscena(p: Paso, plan: Plan): string {
   return `${DEFS}
   <rect x="-6000" y="-6000" width="12000" height="12000" fill="url(#rejilla)" mask="url(#foco)"/>
   <g class="capa-suelo"></g>
-  <g class="capa-enlaces">${p.enlaces.map((e) => `<path data-enlace="${escapar(e.id)}" class="enlace enlace--${e.estilo ?? 'solido'}" d="${trazo(pieza(e.de), pieza(e.a))}"/>`).join('')}</g>
+  <g class="capa-enlaces">${p.enlaces.map((e) => `<path data-enlace="${escapar(e.id)}" class="enlace enlace--${e.estilo ?? 'solido'}" d="${trazo(pieza(e.de), pieza(e.a), e.codo)}"/>`).join('')}</g>
   <g class="capa-mensajes"></g>
   <g class="capa-piezas">${orden.map(dibujarPieza).join('')}</g>
   <g class="capa-sobre">${orden.map((x) => dibujarSobre(x, plan.escalaTexto)).join('')}</g>

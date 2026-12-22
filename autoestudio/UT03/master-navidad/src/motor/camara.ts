@@ -18,7 +18,7 @@ const zoomMax = (w: number) => Math.min(1.8, Math.max(1.35, w / 600));
 const ZOOM_MIN = 0.3;
 const AIRE = 14;
 /** Una toma se alarga a los pasos siguientes mientras ninguno pierda más de este zoom. */
-const TOLERANCIA = 0.8;
+const tolerancia = (w: number) => (w < ESTRECHO ? 0.62 : 0.75);
 const ESTRECHO = 560;
 
 export const chocan = (a: Caja, b: Caja) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
@@ -50,7 +50,7 @@ export interface Rotulo { x: number; y: number; lado: 1 | -1 }
 /** Coloca las etiquetas de los mensajes junto a su enlace y devuelve todo lo que ocupa sitio en la escena. */
 export function componer(paso: Paso, k = 1): { cajas: Caja[]; rotulos: Map<string, Rotulo> } {
   const ocupado = paso.piezas.filter((p) => p.tipo !== 'panel').flatMap((p) => cajas(p, k));
-  const rutas = new Map(paso.enlaces.map((e) => [e.id, ruta(paso.piezas.find((p) => p.id === e.de)!, paso.piezas.find((p) => p.id === e.a)!)]));
+  const rutas = new Map(paso.enlaces.map((e) => [e.id, ruta(paso.piezas.find((p) => p.id === e.de)!, paso.piezas.find((p) => p.id === e.a)!, e.codo)]));
   const lineas = [...rutas.values()].flatMap(trozos);
   const rotulos = new Map<string, Rotulo>();
   for (const [id, camino] of rutas) {
@@ -60,13 +60,13 @@ export function componer(paso: Paso, k = 1): { cajas: Caja[]; rotulos: Map<strin
     const w = anchoEtiqueta(texto) * k;
     let mejor = { coste: Infinity, x: 0, y: 0, lado: 1 as 1 | -1, caja: ocupado[0]! };
     for (const [i, t] of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8].entries())
-      for (const lado of [1, -1] as const) {
+      for (const [lado, lejos] of [[1, 0], [-1, 0], [1, 14], [-1, 14]] as const) {
         const p = enCamino(camino, t);
         // `lado` 1 es por debajo de la línea; la pastilla se aparta hacia donde la línea se aleja.
         const x = p.x + (w / 2) * lado * (p.baja ? -1 : 1);
-        const y = p.y + 19 * k * lado;
+        const y = p.y + (19 + lejos) * k * lado;
         const caja = cajaEtiqueta({ x, y, texto }, k);
-        const coste = i * 3 + (lado < 0 ? 1 : 0) + ocupado.reduce((s, c) => s + solape(c, caja), 0) + lineas.reduce((s, c) => s + solape(c, caja), 0) * 2;
+        const coste = i * 3 + lejos + (lado < 0 ? 1 : 0) + ocupado.reduce((s, c) => s + solape(c, caja), 0) + lineas.reduce((s, c) => s + solape(c, caja), 0) * 2;
         if (coste < mejor.coste) mejor = { coste, x: p.x, y, lado: (lado * (p.baja ? -1 : 1)) as 1 | -1, caja };
       }
     rotulos.set(id, { x: mejor.x, y: mejor.y, lado: mejor.lado });
@@ -116,7 +116,7 @@ function toma(pasos: Paso[], m: Marco): Omit<Plan, 'paneles'> & { hueco: (id: st
   let k = 1;
   let r = probar(k);
   if (r.zoom < 0.95) {
-    k = Math.min(1.35, Math.round((0.95 / r.zoom) * 20) / 20);
+    k = Math.min(1.55, Math.round((0.95 / r.zoom) * 20) / 20);
     r = probar(k);
   }
   return { ...r, escalaTexto: k, hueco: (id, w, h) => ({ id, caja: sitio(r.esquina, w, h), escala }) };
@@ -131,7 +131,7 @@ export function planificar(pasos: Paso[], m: Marco): Plan[] {
     let actual = toma(pasos.slice(i, j), m);
     while (j < pasos.length) {
       const larga = toma(pasos.slice(i, j + 1), m);
-      if (larga.zoom < TOLERANCIA * Math.max(...propios.slice(i, j + 1))) break;
+      if (larga.zoom < tolerancia(m.w) * Math.max(...propios.slice(i, j + 1))) break;
       actual = larga;
       j++;
     }

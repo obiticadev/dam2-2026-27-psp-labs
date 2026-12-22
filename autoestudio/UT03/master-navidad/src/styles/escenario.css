@@ -74,7 +74,7 @@
 /* Etiquetas */
 .etiqueta .fondo { fill: var(--pastilla); stroke: var(--trazo); stroke-width: 1.300; transition: fill .3s; }
 .etiqueta .canto { fill: var(--trazo); stroke: var(--trazo); stroke-width: 1.300; }
-.etiqueta text { text-anchor: middle; } .tarjeta text { text-anchor: start; }
+.etiqueta text { text-anchor: middle; } .tarjeta text { text-anchor: start; white-space: pre; }
 .icono { fill: var(--pastilla-tinta); } .i-linea { fill: none; stroke: var(--pastilla-tinta); stroke-width: 1.900; stroke-linecap: round; stroke-linejoin: round; }
 .puerto .fondo { fill: #d5e4f7; } .dato--conexion .fondo { fill: #e4f3dc; } .dato--peticion .fondo { fill: #fbe5d0; } .dato--respuesta .fondo { fill: #dff0d4; } .dato--error .fondo { fill: #fbd9d5; }
 .escena :is(.puerto, .dato) text { fill: #1d1b18; } .puerto .icono { fill: #1d1b18; }

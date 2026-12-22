@@ -22,6 +22,8 @@ export interface Enlace {
   de: string;
   a: string;
   estilo?: 'solido' | 'punteado';
+  /** Columna (eje x) por la que cambia de carril, para no pasar por encima de otras piezas. */
+  codo?: number;
 }
 
 export interface Mensaje {

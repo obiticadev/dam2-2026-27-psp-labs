@@ -15,7 +15,7 @@ export const TAMANO: Record<Pieza['tipo'], { radio: number; alto: number }> = {
   pila: { radio: 0.46, alto: 10 },
   panel: { radio: 0, alto: 0 },
 };
-export const ALTO_FICHA = 15;
+export const ALTO_FICHA = 19;
 
 export interface Caja { x0: number; y0: number; x1: number; y1: number }
 export type Icono = 'usuario' | 'enchufe' | 'reloj' | 'alerta' | 'hebra' | 'pila' | 'datos' | 'ok';
@@ -79,7 +79,7 @@ function margen(p: Pieza, lado: number): number {
 }
 
 /** Camino por el suelo, en celdas: primero el eje x y después el eje y, recortado en el borde de las piezas. */
-export function ruta(de: Pieza, a: Pieza): Punto[] {
+export function ruta(de: Pieza, a: Pieza, codo?: number): Punto[] {
   const [x0, y0] = de.en;
   const [x1, y1] = a.en;
   const sx = Math.sign(x1 - x0);
@@ -87,6 +87,8 @@ export function ruta(de: Pieza, a: Pieza): Punto[] {
   const sale = margen(de, sx || sy);
   const llega = margen(a, -(sy || sx));
   if (!sy) return [iso([x0 + sx * sale, y0]), iso([x1 - sx * llega, y1])];
+  if (codo !== undefined && sx && sy)
+    return [iso([x0 + Math.sign(codo - x0) * margen(de, Math.sign(codo - x0)), y0]), iso([codo, y0]), iso([codo, y1]), iso([x1 - Math.sign(x1 - codo) * margen(a, -Math.sign(x1 - codo)), y1])];
   if (!sx) return [iso([x0, y0 + sy * sale]), iso([x1, y1 - sy * llega])];
   return [iso([x0 + sx * sale, y0]), iso([x1, y0]), iso([x1, y1 - sy * llega])];
 }
