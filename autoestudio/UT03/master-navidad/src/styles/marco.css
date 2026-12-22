@@ -144,7 +144,7 @@ dialog summary { cursor: pointer; font-weight: 700; margin-top: 12px; }
   .comprueba { max-height: none; }
   .teclas-ayuda { display: none; }
   .js .mandos { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--hoja); border-top: 1px solid var(--linea); }
-  .js footer { padding-bottom: 76px; }
+  .js body:has(.mandos) footer { padding-bottom: 76px; }
 }
 @media (max-width: 480px) { .marca { font-size: 14px; } h1 { font-size: 20px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }

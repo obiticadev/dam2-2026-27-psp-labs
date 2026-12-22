@@ -60,7 +60,7 @@ export function componer(paso: Paso, k = 1): { cajas: Caja[]; rotulos: Map<strin
     const w = anchoEtiqueta(texto) * k;
     let mejor = { coste: Infinity, x: 0, y: 0, lado: 1 as 1 | -1, caja: ocupado[0]! };
     for (const [i, t] of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8].entries())
-      for (const [lado, lejos] of [[1, 0], [-1, 0], [1, 14], [-1, 14]] as const) {
+      for (const [lado, lejos] of [[1, 0], [-1, 0], [1, 14], [-1, 14], [1, 28], [-1, 28]] as const) {
         const p = enCamino(camino, t);
         // `lado` 1 es por debajo de la línea; la pastilla se aparta hacia donde la línea se aleja.
         const x = p.x + (w / 2) * lado * (p.baja ? -1 : 1);

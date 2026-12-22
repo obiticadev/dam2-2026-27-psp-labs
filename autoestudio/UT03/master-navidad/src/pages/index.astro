@@ -1,4 +1,70 @@
 ---
-// Provisional hasta la portada (tarea 10).
-return Astro.redirect('/ejercicios/recepcion/');
+import '../styles/escenario.css';
+import '../styles/portada.css';
+import { biblioteca4 } from '../ejercicios/06-biblioteca-4.ts';
+import type { Paso } from '../ejercicios/tipos.ts';
+import Marco from '../layouts/Marco.astro';
+import { DIAS } from '../lib/curso.ts';
+import { planificar } from '../motor/camara.ts';
+import { dibujarEscena } from '../motor/piezas.ts';
+
+// La escena de la portada es el resumen de la biblioteca, sin su panel.
+const resumen = biblioteca4.pasos.at(-1)!;
+const muestra: Paso = { ...resumen, piezas: resumen.piezas.filter((p) => p.tipo !== 'panel') };
+const plan = planificar([muestra], { w: 520, h: 330, arriba: 6, abajo: 6 })[0]!;
+const v = plan.vista;
+const FASES = [
+  ['Mira', 'Recorre la animación hasta entender quién habla, quién espera y por qué.', 'azul'],
+  ['Dibuja', 'Cierra las pistas. En papel: cajas, puertos y tablas de turnos.', 'violeta'],
+  ['Programa', 'Escribe los programas desde cero. Abre una pista solo si te atascas.', 'ambar'],
+  ['Comprueba', 'Ejecuta los casos de la lista y márcalos. Cuando estén todos, la lección queda hecha.', 'verde'],
+] as const;
 ---
+<Marco titulo="Máster de Navidad PSP · Sockets TCP en siete días" descripcion="Nueve ejercicios de sockets TCP en Java, animados paso a paso, para aprender la UT03 de PSP en siete días.">
+  <main id="contenido" class="portada hoja">
+    <section class="saludo">
+      <div>
+        <p class="chapas"><span class="chapa azul">UT03</span><span class="chapa violeta">TCP</span><span class="chapa verde">7 días</span></p>
+        <h1>Sockets en Java, un día cada vez</h1>
+        <p>Nueve ejercicios que empiezan con un saludo y acaban en un sistema con varios servidores, datos validados y reintentos. Aquí ves cómo funciona cada uno; el código lo escribes tú.</p>
+        <p><a class="boton boton--principal" id="seguir" href="/ejercicios/recepcion/">Empezar</a> <span id="seguir-donde"></span></p>
+      </div>
+      <div class="escenario">
+        <svg class="escena" role="img" aria-label="Un cliente habla con una recepción, que consulta a un catálogo y a su registro." viewBox={`${v.x} ${v.y} ${v.w} ${v.h}`} set:html={dibujarEscena(muestra, plan)} />
+      </div>
+    </section>
+    <section aria-labelledby="fases-t">
+      <h2 id="fases-t">Cada día, en este orden</h2>
+      <ol class="fases">{FASES.map(([nombre, texto, color], i) => <li><b class={color}>{i + 1}</b><div><h3>{nombre}</h3><p>{texto}</p></div></li>)}</ol>
+    </section>
+    <section aria-labelledby="semana-t">
+      <h2 id="semana-t">La semana <small>hechas: <span data-cuenta={DIAS.flatMap((d) => d.entradas.map((e) => e.slug)).join(' ')}>0/9</span></small></h2>
+      <div class="rejilla-dias">
+        {DIAS.map(({ dia, entradas }) => (
+          <article class="dia">
+            <h3>Día {dia} <small data-cuenta={entradas.map((e) => e.slug).join(' ')}>0/{entradas.length}</small></h3>
+            {entradas.map((e) => <a href={`/ejercicios/${e.slug}/`} data-slug={e.slug}><strong>{e.numero}. {e.corto}</strong><span>{e.leccion!.resumen}</span><small class="estado"></small></a>)}
+          </article>
+        ))}
+      </div>
+    </section>
+    <script type="application/json" id="datos-muestra" set:html={JSON.stringify([muestra]).replaceAll('<', '\\u003c')} />
+  </main>
+</Marco>
+<script>
+  import { leerProgreso } from '../lib/progreso.ts';
+  import { Escenario } from '../motor/escenario.ts';
+
+  const { ultimo } = leerProgreso();
+  const tarjeta = ultimo && [...document.querySelectorAll<HTMLAnchorElement>('main [data-slug]')].find((a) => a.dataset.slug === ultimo.slug);
+  if (ultimo && tarjeta) {
+    const boton = document.querySelector<HTMLAnchorElement>('#seguir')!;
+    boton.textContent = 'Continuar';
+    boton.href = `/ejercicios/${ultimo.slug}/#paso-${ultimo.paso + 1}`;
+    document.querySelector('#seguir-donde')!.textContent = `${tarjeta.querySelector('strong')!.textContent}, paso ${ultimo.paso + 1}`;
+  }
+  new Escenario(document.querySelector<SVGSVGElement>('.escena')!, JSON.parse(document.querySelector('#datos-muestra')!.textContent!), {
+    reducido: matchMedia('(prefers-reduced-motion: reduce)').matches,
+    zona: () => ({ arriba: 6, abajo: 6 }),
+  }).ir(0, false);
+</script>

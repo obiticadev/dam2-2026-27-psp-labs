@@ -1,7 +1,7 @@
 // Recorre el sitio compilado con Chromium. Uso: npm run build && npm run test:navegador [carpeta de capturas]
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 
 const PUERTO = 4329;
@@ -38,6 +38,49 @@ const hash = (p) => new URL(p.url()).hash;
 const lecciones = readdirSync('dist/ejercicios');
 
 const pruebas = {
+  async 'la portada enseña la semana y lleva a la primera lección'() {
+    await pagina('/', {}, async (p) => {
+      assert.equal(await p.locator('main .dia').count(), 7);
+      assert.equal(await p.locator('main .dia a').count(), 9);
+      assert.equal((await texto(p, '#seguir')).trim(), 'Empezar');
+      await p.click('#seguir');
+      await p.waitForURL('**/ejercicios/recepcion/**');
+    });
+  },
+  async 'la portada continúa donde se dejó'() {
+    await pagina('/ejercicios/biblioteca-1/#paso-3', {}, async (p) => {
+      await p.goto(BASE);
+      assert.equal((await texto(p, '#seguir')).trim(), 'Continuar');
+      await p.click('#seguir');
+      await p.waitForURL('**/ejercicios/biblioteca-1/#paso-3');
+      // Una lección que ya no existe no rompe el botón.
+      await p.evaluate(() => localStorage.setItem('navidad-psp:progreso', '{"marcas":{},"ultimo":{"slug":"borrada","paso":2}}'));
+      await p.goto(BASE);
+      assert.equal((await texto(p, '#seguir')).trim(), 'Empezar');
+    });
+  },
+  async 'la portada cabe en el móvil'() {
+    await pagina('/', { viewport: { width: 390, height: 844 } }, async (p) => {
+      await espera(1500);
+      assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      if (capturas) await p.screenshot({ path: `${capturas}/portada-movil.png`, fullPage: true });
+    });
+  },
+  async 'los enlaces internos y sus anclas existen'() {
+    const html = (ruta) => {
+      const f = `dist${ruta.endsWith('/') ? `${ruta}index.html` : ruta}`;
+      return existsSync(f) ? readFileSync(f, 'utf8') : null;
+    };
+    const rotos = [];
+    for (const ruta of ['/', ...lecciones.map((l) => `/ejercicios/${l}/`)])
+      for (const [, href] of html(ruta).matchAll(/href="([/#][^"]*)"/g)) {
+        const [destino, ancla] = href.split('#');
+        const doc = html(destino || ruta);
+        // #paso-n lo resuelve la lección, no un id
+        if (doc === null || (ancla && !/^paso-\d+$/.test(ancla) && !doc.includes(`id="${ancla}"`))) rotos.push(`${ruta} → ${href}`);
+      }
+    assert.deepEqual(rotos, []);
+  },
   async 'cambios rápidos dejan solo el último paso'() {
     await pagina('/ejercicios/recepcion/#paso-6', {}, async (p) => {
       const esperadas = await ids(p);

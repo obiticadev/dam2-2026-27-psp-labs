@@ -2,11 +2,16 @@
 import '../../styles/escenario.css';
 import Panel from '../../components/Panel.astro';
 import Marco from '../../layouts/Marco.astro';
+import { LECCIONES } from '../../ejercicios/index.ts';
+import { validarCurso } from '../../ejercicios/validar.ts';
+import { anclas, leerChuleta } from '../../lib/chuleta.ts';
 import { CURSO } from '../../lib/curso.ts';
 import { planificar } from '../../motor/camara.ts';
 import { dibujarEscena } from '../../motor/piezas.ts';
 
 export function getStaticPaths() {
+  const errores = validarCurso(LECCIONES, anclas(leerChuleta()));
+  if (errores.length) throw new Error(`Contenido con errores:\n${errores.join('\n')}`);
   return CURSO.filter((e) => e.leccion).map((e) => ({ params: { slug: e.slug }, props: { e } }));
 }
 type Ejercicio = (typeof CURSO)[number];

@@ -3,6 +3,9 @@
 Preparación de **UT01, procesos**, orientada al examen práctico en **Windows/CMD**
 y a preguntas conceptuales de desarrollo breve. No modifica las prácticas del aula.
 
+**UT03, sockets:** el [Máster de Navidad](UT03/master-navidad/README.md) enseña en siete días
+los ejercicios TCP de la [chuleta](UT03/chuleta-psp.html). El resto de esta página trata de la UT01.
+
 ## Empieza aquí
 
 Abre `UT01-procesos/panel/index.html` con tu navegador. Funciona directamente, sin
