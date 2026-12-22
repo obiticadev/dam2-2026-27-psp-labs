@@ -20,6 +20,11 @@ test('la cámara se aleja cuando la escena crece mucho', () => {
   assert.ok(planes[1]!.zoom < planes[0]!.zoom * 0.85);
 });
 
+test('en un escenario grande la escena también crece', () => {
+  const zoom = (w: number, h: number) => planificar([paso([pieza('a', 0, 0), pieza('b', 3, 0)])], { ...ESCRITORIO, w, h })[0]!.zoom;
+  assert.ok(zoom(1290, 780) > zoom(812, 585));
+});
+
 for (const [nombre, marco] of Object.entries({ ESCRITORIO, MOVIL }))
   for (const l of LECCIONES)
     test(`${l.slug} en ${nombre}: encuadre limpio`, () => {

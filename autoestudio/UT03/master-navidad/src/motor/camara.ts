@@ -13,7 +13,8 @@ export interface Plan {
   paneles: { id: string; caja: Caja; escala: number }[];
 }
 
-const ZOOM_MAX = 1.35;
+/** Tope de zoom: crece con el escenario para que en pantallas grandes la escena no quede perdida. */
+const zoomMax = (w: number) => Math.min(1.8, Math.max(1.35, w / 600));
 const ZOOM_MIN = 0.3;
 const AIRE = 14;
 /** Una toma se alarga a los pasos siguientes mientras ninguno pierda más de este zoom. */
@@ -89,7 +90,7 @@ function toma(pasos: Paso[], m: Marco): Omit<Plan, 'paneles'> & { hueco: (id: st
   const probar = (k: number) => {
     const cs = pasos.flatMap((p) => componer(p, k).cajas);
     const b = union(cs);
-    const tope = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, bajar(Math.min(util.w / (b.x1 - b.x0), util.h / (b.y1 - b.y0)))));
+    const tope = Math.max(ZOOM_MIN, bajar(Math.min(zoomMax(m.w), Math.min(util.w / (b.x1 - b.x0), util.h / (b.y1 - b.y0)))));
     const poner = (z: number, ax: number, ay: number): Vista => {
       const libre = { x: util.w - (b.x1 - b.x0) * z, y: util.h - (b.y1 - b.y0) * z };
       return { x: b.x0 - (AIRE + libre.x * ax) / z, y: b.y0 - (m.arriba + AIRE + libre.y * ay) / z, w: m.w / z, h: m.h / z };
